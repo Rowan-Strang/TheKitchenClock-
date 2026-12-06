@@ -21,6 +21,10 @@ struct TimerLiveActivityPerimeter: View {
                     segmentCount: segmentCount,
                     gap: segmentGap
                 )
+                let trackHeight = TimerLiveActivityProgressSegment.trackHeight
+                let markerDiameter = min(2 * trackHeight, perimeter.barLength * 0.95)
+                let markerInset = (markerDiameter - trackHeight) / 2
+
                 ZStack {
                     ForEach(perimeter.placements.indices, id: \.self) { index in
                         let placement = perimeter.placements[index]
@@ -29,11 +33,23 @@ struct TimerLiveActivityPerimeter: View {
                             state: state,
                             range: placement.range,
                             segmentCount: segmentCount,
-                            pitch: perimeter.pitch,
-                            gap: segmentGap
+                            pitch: placement.pitch,
+                            barLength: perimeter.barLength
                         )
                         .rotationEffect(placement.angle)
                         .position(placement.center)
+                    }
+
+                    ForEach(perimeter.markers.indices, id: \.self) { index in
+                        TimerLiveActivityProgressMarker(
+                            state: state,
+                            segmentIndex: index * (segmentCount / perimeter.markers.count),
+                            segmentCount: segmentCount,
+                            diameter: markerDiameter
+                        )
+                        .offset(y: markerInset)
+                        .rotationEffect(.degrees(Double(index) * 90))
+                        .position(perimeter.markers[index])
                     }
                 }
             }
