@@ -14,20 +14,24 @@ nonisolated struct TimerLiveActivityRingSegments: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let sweep = Self.step - Self.gap
         let center = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = min(rect.width, rect.height) / 2 - Self.outerInset
-        let start = -90 - sweep / 2
+        let capRadius = thickness / 2
+        let radius = min(rect.width, rect.height) / 2 - Self.outerInset - capRadius
+        guard radius > capRadius else { return Path() }
 
-        return Path { path in
-            path.addRelativeArc(center: center, radius: radius, startAngle: .degrees(start), delta: .degrees(sweep))
+        // Leave room for the round caps so the gap between segments stays visible.
+        let capAngle = Angle.radians(asin(Double(capRadius / radius)))
+        let sweep = Self.step - Self.gap - 2 * capAngle.degrees
+        guard sweep > 0 else { return Path() }
+
+        let arc = Path { path in
             path.addRelativeArc(
                 center: center,
-                radius: radius - thickness,
-                startAngle: .degrees(start + sweep),
-                delta: .degrees(-sweep)
+                radius: radius,
+                startAngle: .degrees(-90 - sweep / 2),
+                delta: .degrees(sweep)
             )
-            path.closeSubpath()
         }
+        return arc.strokedPath(StrokeStyle(lineWidth: thickness, lineCap: .round))
     }
 }

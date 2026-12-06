@@ -5,27 +5,14 @@ import WidgetKit
 struct TimerLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerLiveActivityAttributes.self) { context in
-            TimerLiveActivityCountdown(
-                state: context.state,
-                font: .system(.largeTitle, design: .rounded).scaled(by: 2.5)
-            )
-            .multilineTextAlignment(.center)
-            .padding(.horizontal)
-            .frame(maxWidth: .infinity)
-            .frame(height: 160)
-            .overlay {
-                TimerLiveActivityPerimeter(state: context.state)
-            }
-            .activityBackgroundTint(.black.opacity(0.85))
-            .activitySystemActionForegroundColor(.white)
+            TimerLiveActivityFace(state: context.state, isExpanded: false)
+                .activityBackgroundTint(.black.opacity(0.85))
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.center) {
-                    TimerLiveActivityCountdown(
-                        state: context.state,
-                        font: .system(.title, design: .rounded)
-                    )
-                    .frame(maxWidth: .infinity)
+                DynamicIslandExpandedRegion(.center, priority: 1) {
+                    TimerLiveActivityFace(state: context.state, isExpanded: true)
+                        .containerShape(.rect(cornerRadius: 22))
                 }
             } compactLeading: {
                 TimerLiveActivityProgressRing(state: context.state)
