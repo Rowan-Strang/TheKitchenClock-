@@ -3,6 +3,7 @@ import SwiftUI
 struct TimerLiveActivityProgressSegment: View {
     let state: TimerLiveActivityAttributes.ContentState
     let index: Int
+    let segmentCount: Int
 
     var body: some View {
         if state.isFinished || state.deadline <= state.startDate {
@@ -18,11 +19,11 @@ struct TimerLiveActivityProgressSegment: View {
     }
 
     private func boundary(at index: Int) -> Date {
-        if index == 6 {
+        if index == segmentCount {
             return state.deadline
         }
 
         let duration = state.deadline.timeIntervalSince(state.startDate)
-        return state.startDate.addingTimeInterval(duration * Double(index) / 6)
+        return state.startDate.addingTimeInterval(duration * Double(index) / Double(segmentCount))
     }
 }

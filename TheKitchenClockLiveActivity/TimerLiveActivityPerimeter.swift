@@ -17,16 +17,16 @@ struct TimerLiveActivityPerimeter: View {
 
             VStack {
                 HStack {
-                    TimerLiveActivityProgressSegment(state: state, index: 5)
-                    TimerLiveActivityProgressSegment(state: state, index: 0)
+                    TimerLiveActivityProgressBar(state: state, index: 5)
+                    TimerLiveActivityProgressBar(state: state, index: 0)
                 }
 
                 Spacer(minLength: 0)
 
                 HStack {
-                    TimerLiveActivityProgressSegment(state: state, index: 3)
+                    TimerLiveActivityProgressBar(state: state, index: 3)
                         .rotationEffect(.degrees(180))
-                    TimerLiveActivityProgressSegment(state: state, index: 2)
+                    TimerLiveActivityProgressBar(state: state, index: 2)
                         .rotationEffect(.degrees(180))
                 }
             }
@@ -34,14 +34,14 @@ struct TimerLiveActivityPerimeter: View {
             .padding(.vertical, edgeInset)
             .overlay {
                 HStack {
-                    TimerLiveActivityProgressSegment(state: state, index: 4)
+                    TimerLiveActivityProgressBar(state: state, index: 4)
                         .frame(width: sideLength)
                         .rotationEffect(.degrees(-90))
                         .frame(width: 0)
 
                     Spacer(minLength: 0)
 
-                    TimerLiveActivityProgressSegment(state: state, index: 1)
+                    TimerLiveActivityProgressBar(state: state, index: 1)
                         .frame(width: sideLength)
                         .rotationEffect(.degrees(90))
                         .frame(width: 0)
@@ -49,7 +49,7 @@ struct TimerLiveActivityPerimeter: View {
                 .padding(.horizontal, edgeInset)
             }
             .progressViewStyle(.linear)
-            .tint(.cyan)
+            .tint(.white)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
