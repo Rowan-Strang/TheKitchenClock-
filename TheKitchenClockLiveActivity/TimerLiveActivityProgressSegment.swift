@@ -10,12 +10,12 @@ struct TimerLiveActivityProgressSegment: View {
     private let trackHeight: CGFloat = 4
 
     var body: some View {
-        // Each section reveals its own slice of the same full-duration, full-length track.
+        // The fill retreats towards the start of the clockwise path, so the bars empty anticlockwise.
         Group {
             if state.isFinished || state.deadline <= state.startDate {
-                ProgressView(value: 1)
+                ProgressView(value: 0)
             } else {
-                ProgressView(timerInterval: state.startDate...state.deadline, countsDown: false) {
+                ProgressView(timerInterval: state.startDate...state.deadline, countsDown: true) {
                     EmptyView()
                 } currentValueLabel: {
                     EmptyView()
