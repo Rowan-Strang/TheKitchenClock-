@@ -16,7 +16,7 @@ struct TimerLiveActivityCountdown: View {
                 )
             }
         }
-        .font(font.monospacedDigit())
+        .font(font.monospacedDigit().bold())
         .foregroundStyle(.white)
         .lineLimit(1)
         .minimumScaleFactor(0.6)

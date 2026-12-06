@@ -46,7 +46,7 @@ struct CompactTimerCountdown: View {
             }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .font(.caption.monospacedDigit())
+        .font(.system(.caption, design: .rounded).monospacedDigit().bold())
         .foregroundStyle(.white)
         .lineLimit(1)
     }
