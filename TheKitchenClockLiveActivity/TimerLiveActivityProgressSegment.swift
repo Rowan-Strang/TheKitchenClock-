@@ -2,28 +2,44 @@ import SwiftUI
 
 struct TimerLiveActivityProgressSegment: View {
     let state: TimerLiveActivityAttributes.ContentState
-    let index: Int
+    let range: Range<Int>
     let segmentCount: Int
+    let pitch: CGFloat
+    let gap: CGFloat
+
+    private let trackHeight: CGFloat = 4
 
     var body: some View {
-        if state.isFinished || state.deadline <= state.startDate {
-            ProgressView(value: 1)
-        } else {
-            // The shared dates schedule the handoffs without ActivityKit content updates.
-            ProgressView(timerInterval: boundary(at: index)...boundary(at: index + 1), countsDown: false) {
-                EmptyView()
-            } currentValueLabel: {
-                EmptyView()
+        // Each section reveals its own slice of the same full-duration, full-length track.
+        Group {
+            if state.isFinished || state.deadline <= state.startDate {
+                ProgressView(value: 1)
+            } else {
+                ProgressView(timerInterval: state.startDate...state.deadline, countsDown: false) {
+                    EmptyView()
+                } currentValueLabel: {
+                    EmptyView()
+                }
             }
         }
+        .frame(width: CGFloat(segmentCount) * pitch)
+        .offset(x: -CGFloat(range.lowerBound) * pitch)
+        .frame(width: CGFloat(range.count) * pitch, height: trackHeight, alignment: .leading)
+        .clipShape(barOutlines)
     }
 
-    private func boundary(at index: Int) -> Date {
-        if index == segmentCount {
-            return state.deadline
+    private var barOutlines: Path {
+        let radius = trackHeight / 2
+        return Path { path in
+            for index in 0..<range.count {
+                let rect = CGRect(
+                    x: CGFloat(index) * pitch + gap / 2,
+                    y: 0,
+                    width: pitch - gap,
+                    height: trackHeight
+                )
+                path.addRoundedRect(in: rect, cornerSize: CGSize(width: radius, height: radius), style: .circular)
+            }
         }
-
-        let duration = state.deadline.timeIntervalSince(state.startDate)
-        return state.startDate.addingTimeInterval(duration * Double(index) / Double(segmentCount))
     }
 }

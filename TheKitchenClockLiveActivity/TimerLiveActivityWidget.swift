@@ -5,8 +5,6 @@ import WidgetKit
 struct TimerLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerLiveActivityAttributes.self) { context in
-            let height: CGFloat = 160
-
             TimerLiveActivityCountdown(
                 state: context.state,
                 font: .system(.largeTitle, design: .rounded).scaled(by: 2.5)
@@ -14,9 +12,9 @@ struct TimerLiveActivityWidget: Widget {
             .multilineTextAlignment(.center)
             .padding(.horizontal)
             .frame(maxWidth: .infinity)
-            .frame(height: height)
+            .frame(height: 160)
             .overlay {
-                TimerLiveActivityPerimeter(state: context.state, height: height)
+                TimerLiveActivityPerimeter(state: context.state)
             }
             .activityBackgroundTint(.black.opacity(0.85))
             .activitySystemActionForegroundColor(.white)

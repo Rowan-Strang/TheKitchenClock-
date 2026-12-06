@@ -71,7 +71,7 @@
 		C10000000000000000000037 /* CountdownSecondsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000036 /* CountdownSecondsLayout.swift */; };
 		C10000000000000000000038 /* TimerLiveActivityPerimeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000039 /* TimerLiveActivityPerimeter.swift */; };
 		C1000000000000000000003A /* TimerLiveActivityProgressSegment.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000003B /* TimerLiveActivityProgressSegment.swift */; };
-		C1000000000000000000003C /* TimerLiveActivityProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000003D /* TimerLiveActivityProgressBar.swift */; };
+		C1000000000000000000003C /* TimerLiveActivityPerimeterPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000003D /* TimerLiveActivityPerimeterPath.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -170,7 +170,7 @@
 		C10000000000000000000036 /* CountdownSecondsLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownSecondsLayout.swift; sourceTree = "<group>"; };
 		C10000000000000000000039 /* TimerLiveActivityPerimeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivityPerimeter.swift; sourceTree = "<group>"; };
 		C1000000000000000000003B /* TimerLiveActivityProgressSegment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivityProgressSegment.swift; sourceTree = "<group>"; };
-		C1000000000000000000003D /* TimerLiveActivityProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivityProgressBar.swift; sourceTree = "<group>"; };
+		C1000000000000000000003D /* TimerLiveActivityPerimeterPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivityPerimeterPath.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -311,7 +311,7 @@
 				C10000000000000000000030 /* TimerLiveActivityProgressRing.swift */,
 				C10000000000000000000039 /* TimerLiveActivityPerimeter.swift */,
 				C1000000000000000000003B /* TimerLiveActivityProgressSegment.swift */,
-				C1000000000000000000003D /* TimerLiveActivityProgressBar.swift */,
+				C1000000000000000000003D /* TimerLiveActivityPerimeterPath.swift */,
 				C1000000000000000000001A /* Info.plist */,
 			);
 			path = TheKitchenClockLiveActivity;
@@ -520,7 +520,7 @@
 				C10000000000000000000010 /* TimerLiveActivityProgressRing.swift in Sources */,
 				C10000000000000000000038 /* TimerLiveActivityPerimeter.swift in Sources */,
 				C1000000000000000000003A /* TimerLiveActivityProgressSegment.swift in Sources */,
-				C1000000000000000000003C /* TimerLiveActivityProgressBar.swift in Sources */,
+				C1000000000000000000003C /* TimerLiveActivityPerimeterPath.swift in Sources */,
 				C1000000000000000000000A /* TimerLiveActivityBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
