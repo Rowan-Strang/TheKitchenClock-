@@ -61,6 +61,14 @@
 		C1000000000000000000000C /* TestTimerLiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000001C /* TestTimerLiveActivityManager.swift */; };
 		C1000000000000000000000D /* OneShotAlarmCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000001D /* OneShotAlarmCoordinator.swift */; };
 		C1000000000000000000000E /* TimerLiveActivityIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000001E /* TimerLiveActivityIntegrationTests.swift */; };
+		D10000000000000000000001 /* TimerStartHapticPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000011 /* TimerStartHapticPlayer.swift */; };
+		C1000000000000000000000F /* CompactTimerCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000002F /* CompactTimerCountdown.swift */; };
+		C10000000000000000000010 /* TimerLiveActivityProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000030 /* TimerLiveActivityProgressRing.swift */; };
+		C10000000000000000000031 /* CompactTimerCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000000000000000000002F /* CompactTimerCountdown.swift */; };
+		C10000000000000000000032 /* CompactTimerCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000033 /* CompactTimerCountdownTests.swift */; };
+		C10000000000000000000034 /* TimerLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000011 /* TimerLiveActivityAttributes.swift */; };
+		C10000000000000000000035 /* CountdownSecondsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000036 /* CountdownSecondsLayout.swift */; };
+		C10000000000000000000037 /* CountdownSecondsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000036 /* CountdownSecondsLayout.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -152,6 +160,11 @@
 		C1000000000000000000001C /* TestTimerLiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestTimerLiveActivityManager.swift; sourceTree = "<group>"; };
 		C1000000000000000000001D /* OneShotAlarmCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneShotAlarmCoordinator.swift; sourceTree = "<group>"; };
 		C1000000000000000000001E /* TimerLiveActivityIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivityIntegrationTests.swift; sourceTree = "<group>"; };
+		D10000000000000000000011 /* TimerStartHapticPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerStartHapticPlayer.swift; sourceTree = "<group>"; };
+		C1000000000000000000002F /* CompactTimerCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactTimerCountdown.swift; sourceTree = "<group>"; };
+		C10000000000000000000030 /* TimerLiveActivityProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivityProgressRing.swift; sourceTree = "<group>"; };
+		C10000000000000000000033 /* CompactTimerCountdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactTimerCountdownTests.swift; sourceTree = "<group>"; };
+		C10000000000000000000036 /* CountdownSecondsLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownSecondsLayout.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -210,6 +223,7 @@
 				B1000000000000000000001B /* TestTimerAlarmScheduler.swift */,
 				B1000000000000000000001C /* TimerAlarmIntegrationTests.swift */,
 				C1000000000000000000001C /* TestTimerLiveActivityManager.swift */,
+				C10000000000000000000033 /* CompactTimerCountdownTests.swift */,
 				C1000000000000000000001E /* TimerLiveActivityIntegrationTests.swift */,
 			);
 			path = TheKitchenClockTests;
@@ -237,6 +251,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000012 /* TimerScreen.swift */,
+				D10000000000000000000011 /* TimerStartHapticPlayer.swift */,
 				A10000000000000000000013 /* CountdownDisplay.swift */,
 				A10000000000000000000014 /* TimerState.swift */,
 				A10000000000000000000015 /* TimerViewModel.swift */,
@@ -285,6 +300,9 @@
 				C10000000000000000000017 /* TimerLiveActivityCountdown.swift */,
 				C10000000000000000000018 /* TimerLiveActivityWidget.swift */,
 				C10000000000000000000019 /* TimerLiveActivityBundle.swift */,
+				C10000000000000000000036 /* CountdownSecondsLayout.swift */,
+				C1000000000000000000002F /* CompactTimerCountdown.swift */,
+				C10000000000000000000030 /* TimerLiveActivityProgressRing.swift */,
 				C1000000000000000000001A /* Info.plist */,
 			);
 			path = TheKitchenClockLiveActivity;
@@ -420,6 +438,7 @@
 			files = (
 				A10000000000000000000001 /* TheKitchenClockApp.swift in Sources */,
 				A10000000000000000000002 /* TimerScreen.swift in Sources */,
+				D10000000000000000000001 /* TimerStartHapticPlayer.swift in Sources */,
 				A10000000000000000000003 /* CountdownDisplay.swift in Sources */,
 				A10000000000000000000004 /* TimerState.swift in Sources */,
 				A10000000000000000000005 /* TimerViewModel.swift in Sources */,
@@ -472,6 +491,10 @@
 				B1000000000000000000000B /* TestTimerAlarmScheduler.swift in Sources */,
 				B1000000000000000000000C /* TimerAlarmIntegrationTests.swift in Sources */,
 				C1000000000000000000000C /* TestTimerLiveActivityManager.swift in Sources */,
+				C10000000000000000000034 /* TimerLiveActivityAttributes.swift in Sources */,
+				C10000000000000000000037 /* CountdownSecondsLayout.swift in Sources */,
+				C10000000000000000000031 /* CompactTimerCountdown.swift in Sources */,
+				C10000000000000000000032 /* CompactTimerCountdownTests.swift in Sources */,
 				C1000000000000000000000E /* TimerLiveActivityIntegrationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -483,6 +506,9 @@
 				C10000000000000000000007 /* TimerLiveActivityAttributes.swift in Sources */,
 				C10000000000000000000008 /* TimerLiveActivityCountdown.swift in Sources */,
 				C10000000000000000000009 /* TimerLiveActivityWidget.swift in Sources */,
+				C10000000000000000000035 /* CountdownSecondsLayout.swift in Sources */,
+				C1000000000000000000000F /* CompactTimerCountdown.swift in Sources */,
+				C10000000000000000000010 /* TimerLiveActivityProgressRing.swift in Sources */,
 				C1000000000000000000000A /* TimerLiveActivityBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

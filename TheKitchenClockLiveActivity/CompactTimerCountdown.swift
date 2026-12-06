@@ -1,0 +1,61 @@
+import SwiftUI
+
+struct CompactTimerCountdown: View {
+    let state: TimerLiveActivityAttributes.ContentState
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let interval = state.startDate...state.deadline
+        let seconds = interval.upperBound.timeIntervalSince(interval.lowerBound)
+        let showsHours = seconds.rounded(.up) >= 3_600
+        let pattern: Duration.TimeFormatStyle.Pattern = showsHours ? .hourMinuteSecond : .minuteSecond
+        let fullWidthSample = Duration.seconds(seconds.rounded(.up)).formatted(.time(pattern: pattern).locale(locale))
+        let countdown = state.isFinished
+            ? Text(Duration.zero, format: .time(pattern: .minuteSecond))
+            : Text(timerInterval: interval, countsDown: true, showsHours: showsHours)
+
+        Group {
+            if let digits = Self.secondsDigitCount(for: seconds) {
+                let visibleWidthSample = 0.formatted(.number.precision(.integerLength(digits)).locale(locale))
+
+                CountdownSecondsLayout {
+                    Text(verbatim: fullWidthSample)
+                        .hidden()
+                        .accessibilityHidden(true)
+                    Text(verbatim: visibleWidthSample)
+                        .hidden()
+                        .accessibilityHidden(true)
+                    countdown
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .fixedSize()
+                .clipped()
+            } else {
+                Text(verbatim: fullWidthSample)
+                    .frame(maxWidth: 52)
+                    .fixedSize()
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .overlay(alignment: .trailing) {
+                        countdown
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .minimumScaleFactor(0.6)
+                    }
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .font(.caption.monospacedDigit())
+        .foregroundStyle(.white)
+        .lineLimit(1)
+    }
+
+    nonisolated static func secondsDigitCount(for duration: TimeInterval) -> Int? {
+        switch duration.rounded(.up) {
+        case ..<10: 1
+        case ..<60: 2
+        default: nil
+        }
+    }
+}

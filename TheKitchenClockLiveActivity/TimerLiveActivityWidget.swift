@@ -5,9 +5,11 @@ import WidgetKit
 struct TimerLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerLiveActivityAttributes.self) { context in
-            TimerLiveActivityCountdown(state: context.state, font: .title)
+            TimerLiveActivityCountdown(state: context.state, font: .largeTitle.scaled(by: 2.5).bold())
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
                 .frame(maxWidth: .infinity)
-                .padding()
+                .frame(height: 160)
                 .activityBackgroundTint(.black.opacity(0.85))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -17,13 +19,12 @@ struct TimerLiveActivityWidget: Widget {
                         .frame(maxWidth: .infinity)
                 }
             } compactLeading: {
-                Image(systemName: "timer")
-                    .foregroundStyle(.white)
+                TimerLiveActivityProgressRing(state: context.state)
                     .accessibilityHidden(true)
             } compactTrailing: {
-                TimerLiveActivityCountdown(state: context.state, font: .caption)
+                CompactTimerCountdown(state: context.state)
             } minimal: {
-                TimerLiveActivityCountdown(state: context.state, font: .caption2)
+                TimerLiveActivityProgressRing(state: context.state)
             }
         }
     }

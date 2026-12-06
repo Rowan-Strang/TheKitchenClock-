@@ -9,6 +9,7 @@ struct TimerScreen: View {
     @State private var isPresentingInvalidTimerLinkAlert = false
     @State private var isPresentingActiveTimerLinkAlert = false
     @State private var startFeedbackTrigger = 0
+    @State private var startHapticPlayer = TimerStartHapticPlayer()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -104,7 +105,6 @@ struct TimerScreen: View {
         }
         .modifier(AlarmShakeEffect(isActive: viewModel.isAwaitingCompletionAcknowledgement))
         .statusBarHidden(viewModel.isAwaitingCompletionAcknowledgement)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: startFeedbackTrigger)
         .sheet(isPresented: $isPresentingDurationEditor) {
             DurationEditor(duration: viewModel.selectedDuration) { duration in
                 Task {
@@ -145,6 +145,7 @@ struct TimerScreen: View {
         }
         .onOpenURL(perform: handleIncomingURL)
         .onAppear {
+            startHapticPlayer.prepare()
             Task {
                 await updateApplicationActivity()
             }
@@ -155,6 +156,9 @@ struct TimerScreen: View {
             UIApplication.shared.isIdleTimerDisabled = false
         }
         .onChange(of: scenePhase) { _, _ in
+            if scenePhase == .active {
+                startHapticPlayer.prepare()
+            }
             Task {
                 await updateApplicationActivity()
             }
@@ -163,6 +167,7 @@ struct TimerScreen: View {
         .onChange(of: viewModel.isRunning) { _, isRunning in
             if isRunning {
                 startFeedbackTrigger += 1
+                startHapticPlayer.play()
             }
         }
     }
