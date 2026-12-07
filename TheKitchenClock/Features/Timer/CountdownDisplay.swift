@@ -47,6 +47,7 @@ struct CountdownDisplay: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     init(
         text: String,
@@ -68,6 +69,7 @@ struct CountdownDisplay: View {
             .lineLimit(1)
             .minimumScaleFactor(0.55)
             .accessibilityLabel(accessibilityLabel)
+            .modifier(CountdownBevel(usesLightPalette: colorScheme == .light))
             .phaseAnimator(StartFeedbackPhase.allCases, trigger: startFeedbackTrigger) { content, phase in
                 if accessibilityReduceMotion {
                     content.opacity(phase.reducedMotionOpacity)

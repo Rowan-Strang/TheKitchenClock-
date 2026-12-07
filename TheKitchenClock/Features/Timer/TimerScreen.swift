@@ -56,6 +56,7 @@ struct TimerScreen: View {
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .ignoresSafeArea(.container, edges: .vertical)
             .toolbar {
                 if viewModel.shouldShowToolbarControls {
                     if viewModel.isRunning {

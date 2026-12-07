@@ -13,6 +13,7 @@ struct TimerLiveActivityFace: View {
             state: state,
             font: .system(.largeTitle, design: .rounded).scaled(by: isExpanded ? 1.7 : 2.5)
         )
+        .modifier(CountdownBevel(scale: isExpanded ? 2.0 / 3 : 1))
         .multilineTextAlignment(.center)
         .padding(.horizontal)
         .frame(maxWidth: .infinity)

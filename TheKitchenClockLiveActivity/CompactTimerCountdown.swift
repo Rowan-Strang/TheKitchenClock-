@@ -10,9 +10,10 @@ struct CompactTimerCountdown: View {
         let showsHours = seconds.rounded(.up) >= 3_600
         let pattern: Duration.TimeFormatStyle.Pattern = showsHours ? .hourMinuteSecond : .minuteSecond
         let fullWidthSample = Duration.seconds(seconds.rounded(.up)).formatted(.time(pattern: pattern).locale(locale))
-        let countdown = state.isFinished
+        let timerText = state.isFinished
             ? Text(Duration.zero, format: .time(pattern: .minuteSecond))
             : Text(timerInterval: interval, countsDown: true, showsHours: showsHours)
+        let countdown = timerText.modifier(CountdownBevel(scale: 1.0 / 3))
 
         Group {
             if let digits = Self.secondsDigitCount(for: seconds) {
@@ -47,7 +48,6 @@ struct CompactTimerCountdown: View {
         }
         .environment(\.layoutDirection, .leftToRight)
         .font(.system(.caption, design: .rounded).monospacedDigit().bold())
-        .foregroundStyle(.white)
         .lineLimit(1)
     }
 
