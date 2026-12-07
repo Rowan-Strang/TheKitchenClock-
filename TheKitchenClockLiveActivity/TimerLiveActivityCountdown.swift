@@ -7,12 +7,11 @@ struct TimerLiveActivityCountdown: View {
     var body: some View {
         Group {
             if state.isFinished {
-                Text("00:00")
+                Text(Duration.zero, format: .time(pattern: .minuteSecond(padMinuteToLength: 1)))
             } else {
                 Text(
-                    timerInterval: state.startDate...state.deadline,
-                    countsDown: true,
-                    showsHours: true
+                    .currentDate,
+                    format: TimerDisplayTiming.format(start: state.startDate, deadline: state.deadline)
                 )
             }
         }

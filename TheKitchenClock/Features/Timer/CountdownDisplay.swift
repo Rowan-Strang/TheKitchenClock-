@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct CountdownDisplay: View {
-    let text: String
+    let digits: Text
     let fontScale: CGFloat
-    let accessibilityLabel: String
+    let accessibilityLabel: Text
     let startFeedbackTrigger: Int
 
     private enum StartFeedbackPhase: CaseIterable {
@@ -51,18 +51,23 @@ struct CountdownDisplay: View {
 
     init(
         text: String,
+        timerFormat: SystemFormatStyle.Timer? = nil,
         fontScale: CGFloat = 4,
         accessibilityLabel: String? = nil,
         startFeedbackTrigger: Int = 0
     ) {
-        self.text = text
+        if let timerFormat {
+            digits = Text(.currentDate, format: timerFormat)
+        } else {
+            digits = Text(text)
+        }
         self.fontScale = fontScale
-        self.accessibilityLabel = accessibilityLabel ?? "\(text) remaining"
+        self.accessibilityLabel = accessibilityLabel.map { Text($0) } ?? Text("\(digits) remaining")
         self.startFeedbackTrigger = startFeedbackTrigger
     }
 
     var body: some View {
-        Text(text)
+        digits
             .font(.system(.largeTitle, design: .rounded).scaled(by: fontScale))
             .monospacedDigit()
             .bold()

@@ -5,14 +5,18 @@ struct CompactTimerCountdown: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let interval = state.startDate...state.deadline
-        let seconds = interval.upperBound.timeIntervalSince(interval.lowerBound)
+        let seconds = state.deadline.timeIntervalSince(state.startDate)
         let showsHours = seconds.rounded(.up) >= 3_600
-        let pattern: Duration.TimeFormatStyle.Pattern = showsHours ? .hourMinuteSecond : .minuteSecond
+        let pattern: Duration.TimeFormatStyle.Pattern = showsHours
+            ? .hourMinuteSecond(padHourToLength: 1)
+            : .minuteSecond(padMinuteToLength: 1)
         let fullWidthSample = Duration.seconds(seconds.rounded(.up)).formatted(.time(pattern: pattern).locale(locale))
         let timerText = state.isFinished
-            ? Text(Duration.zero, format: .time(pattern: .minuteSecond))
-            : Text(timerInterval: interval, countsDown: true, showsHours: showsHours)
+            ? Text(Duration.zero, format: .time(pattern: .minuteSecond(padMinuteToLength: 1)))
+            : Text(
+                .currentDate,
+                format: TimerDisplayTiming.format(start: state.startDate, deadline: state.deadline, showsHours: showsHours)
+            )
         let countdown = timerText.modifier(CountdownBevel(scale: 1.0 / 3))
 
         Group {

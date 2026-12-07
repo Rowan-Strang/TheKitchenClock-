@@ -78,6 +78,14 @@ final class TimerViewModel {
         TimerDurationFormatter.string(for: displayDuration)
     }
 
+    var runningCountdownInterval: ClosedRange<Date>? {
+        guard case let .running(deadline) = state else {
+            return nil
+        }
+
+        return deadline.addingTimeInterval(-selectedDuration.timerTimeInterval)...deadline
+    }
+
     var completedCycleDisplayText: String? {
         guard isAwaitingRepeatCycleAcknowledgement else {
             return nil
@@ -588,6 +596,7 @@ final class TimerViewModel {
             return
         }
 
+        currentDate = clock.now()
         state = .running(deadline: deadline)
         isAwaitingRepeatCycleAcknowledgement = false
         persist()
@@ -722,24 +731,32 @@ final class TimerViewModel {
 
         refreshTask?.cancel()
         refreshTask = Task { [weak self] in
-            while !Task.isCancelled {
+            while !Task.isCancelled, let delay = self?.timeUntilNextRefresh() {
                 do {
-                    try await Task.sleep(for: .seconds(1))
+                    try await Task.sleep(for: delay)
                 } catch {
                     return
                 }
 
-                guard let self else {
+                guard !Task.isCancelled, let self else {
                     return
                 }
 
                 await self.refresh()
-
-                guard self.isRunning else {
-                    return
-                }
             }
         }
+    }
+
+    private func timeUntilNextRefresh() -> Duration? {
+        guard case let .running(deadline) = state else {
+            return nil
+        }
+
+        let seconds = Self.remainingDuration(until: deadline, from: currentDate).components.seconds
+        let nextRefresh = seconds > 0
+            ? deadline.addingTimeInterval(1 - Double(seconds) - TimerDisplayTiming.zeroHold)
+            : deadline
+        return .seconds(max(0, nextRefresh.timeIntervalSince(clock.now())))
     }
 
     private func stopRefreshing() {
@@ -850,10 +867,10 @@ final class TimerViewModel {
         case .ready:
             activityState = .inactive
         case let .running(deadline):
-            if let sessionID = loopAlarmSession?.id ?? oneShotAlarmID {
+            if let sessionID = loopAlarmSession?.id ?? oneShotAlarmID, let interval = runningCountdownInterval {
                 activityState = .countdown(
                     sessionID: sessionID,
-                    startDate: deadline.addingTimeInterval(-duration),
+                    startDate: interval.lowerBound,
                     deadline: deadline
                 )
             } else {
@@ -962,7 +979,7 @@ final class TimerViewModel {
     }
 
     private static func remainingDuration(until deadline: Date, from currentDate: Date) -> Duration {
-        let remainingSeconds = deadline.timeIntervalSince(currentDate)
+        let remainingSeconds = deadline.timeIntervalSince(currentDate) - TimerDisplayTiming.zeroHold
 
         guard remainingSeconds > 0 else {
             return .zero

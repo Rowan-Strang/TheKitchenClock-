@@ -13,6 +13,10 @@ struct TimerScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        let timerFormat = viewModel.runningCountdownInterval.map {
+            TimerDisplayTiming.format(start: $0.lowerBound, deadline: $0.upperBound)
+        }
+
         NavigationStack {
             TimerSurfaceButton(
                 isReady: viewModel.state == .ready,
@@ -33,8 +37,8 @@ struct TimerScreen: View {
                         if let completedCycleDisplayText = viewModel.completedCycleDisplayText {
                             CountdownDisplay(
                                 text: viewModel.displayText,
+                                timerFormat: timerFormat,
                                 fontScale: 2,
-                                accessibilityLabel: "\(viewModel.displayText) remaining in the next cycle",
                                 startFeedbackTrigger: startFeedbackTrigger
                             )
 
@@ -45,6 +49,7 @@ struct TimerScreen: View {
                         } else {
                             CountdownDisplay(
                                 text: viewModel.displayText,
+                                timerFormat: timerFormat,
                                 startFeedbackTrigger: startFeedbackTrigger
                             )
                         }

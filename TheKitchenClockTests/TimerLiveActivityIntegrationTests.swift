@@ -1,9 +1,50 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import TheKitchenClock
 
 @MainActor
 struct TimerLiveActivityIntegrationTests {
+    @Test(arguments: [1, 2, 9, 28_800])
+    func systemDigitsChangeOnHalfSecondsAndTheAlarmKeepsItsDeadline(seconds: Int) async throws {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let deadline = start.addingTimeInterval(Double(seconds))
+        let clock = TestTimerClock(start)
+        let scheduler = TestTimerAlarmScheduler()
+        let activity = TestTimerLiveActivityManager()
+        let viewModel = TimerViewModel(
+            selectedDuration: .seconds(seconds),
+            clock: clock,
+            timerStateStore: InMemoryTimerStateStore(),
+            alarmScheduler: scheduler,
+            liveActivityManager: activity
+        )
+
+        await viewModel.start()
+        let alarm = try #require(scheduler.scheduledAlarms.values.first)
+        let interval = try #require(viewModel.runningCountdownInterval)
+        #expect(alarm.deadline == deadline)
+        #expect(activity.currentState == .countdown(sessionID: alarm.id, startDate: start, deadline: deadline))
+        #expect(interval == start...deadline)
+
+        let format = TimerDisplayTiming.format(start: interval.lowerBound, deadline: interval.upperBound)
+        #expect(String(format.format(start.addingTimeInterval(0.49)).characters)
+            == TimerDurationFormatter.string(for: .seconds(seconds)))
+        #expect(String(format.format(start.addingTimeInterval(0.5)).characters)
+            == TimerDurationFormatter.string(for: .seconds(seconds - 1)))
+
+        clock.advance(by: .seconds(Double(seconds) - 0.5))
+        await viewModel.refresh()
+        #expect(String(format.format(clock.now()).characters) == "0:00")
+        #expect(viewModel.displayText == "0:00")
+        #expect(viewModel.state == .running(deadline: deadline))
+        #expect(activity.currentState == .countdown(sessionID: alarm.id, startDate: start, deadline: deadline))
+
+        clock.advance(by: .milliseconds(500))
+        await viewModel.refresh()
+        #expect(viewModel.state == .finished)
+    }
+
     @Test func oneShotActivityCountsDownThenEndsOnAcknowledgement() async throws {
         let clock = TestTimerClock(Date(timeIntervalSinceReferenceDate: 0))
         let scheduler = TestTimerAlarmScheduler()

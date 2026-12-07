@@ -9,7 +9,7 @@ struct TimerViewModelTests {
 
         #expect(viewModel.selectedDuration == .seconds(30))
         #expect(viewModel.state == .ready)
-        #expect(viewModel.displayText == "00:30")
+        #expect(viewModel.displayText == "0:30")
         #expect(viewModel.presets == [.defaultPreset])
     }
 
@@ -37,7 +37,7 @@ struct TimerViewModelTests {
         clock.advance(by: .seconds(10))
         await viewModel.refresh()
 
-        #expect(viewModel.displayText == "00:20")
+        #expect(viewModel.displayText == "0:20")
         #expect(viewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 30)))
     }
 
@@ -60,7 +60,7 @@ struct TimerViewModelTests {
         await viewModel.reset()
 
         #expect(viewModel.state == .ready)
-        #expect(viewModel.displayText == "00:30")
+        #expect(viewModel.displayText == "0:30")
         #expect(!viewModel.isRepeatEnabled)
         #expect(!viewModel.isAwaitingRepeatCycleAcknowledgement)
         #expect(store.snapshot == PersistedTimerSnapshot(selectedDurationSeconds: 30, state: .ready))
@@ -89,7 +89,7 @@ struct TimerViewModelTests {
         await viewModel.refresh()
 
         #expect(viewModel.state == .finished)
-        #expect(viewModel.displayText == "00:00")
+        #expect(viewModel.displayText == "0:00")
         #expect(viewModel.completionCount == 1)
         #expect(store.snapshot?.state == .finished)
         #expect(viewModel.isAwaitingCompletionAcknowledgement)
@@ -98,7 +98,7 @@ struct TimerViewModelTests {
         await viewModel.start()
 
         #expect(viewModel.state == .finished)
-        #expect(viewModel.displayText == "00:00")
+        #expect(viewModel.displayText == "0:00")
     }
 
     @Test func acknowledgingAFinishedSingleTimerReturnsItToReadyAtItsConfiguredDuration() async {
@@ -120,7 +120,7 @@ struct TimerViewModelTests {
         await viewModel.acknowledgeCompletion()
 
         #expect(viewModel.state == .ready)
-        #expect(viewModel.displayText == "00:30")
+        #expect(viewModel.displayText == "0:30")
         #expect(!viewModel.isRepeatEnabled)
         #expect(!viewModel.isAwaitingCompletionAcknowledgement)
         #expect(viewModel.shouldShowToolbarControls)
@@ -144,7 +144,7 @@ struct TimerViewModelTests {
         await viewModel.cancelAlarm()
 
         #expect(viewModel.state == .ready)
-        #expect(viewModel.displayText == "00:30")
+        #expect(viewModel.displayText == "0:30")
         #expect(!viewModel.isRepeatEnabled)
         #expect(!viewModel.isAwaitingCompletionAcknowledgement)
         #expect(store.snapshot == PersistedTimerSnapshot(selectedDurationSeconds: 30, state: .ready))
@@ -175,7 +175,7 @@ struct TimerViewModelTests {
         let session = try #require(store.snapshot?.loopAlarmSession)
         #expect(viewModel.isRepeatEnabled)
         #expect(viewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 60)))
-        #expect(viewModel.displayText == "00:20")
+        #expect(viewModel.displayText == "0:20")
         #expect(!viewModel.isAwaitingCompletionAcknowledgement)
         #expect(scheduler.stoppedAlarmIDs == [oneShotAlarmID])
         #expect(session.anchorDeadline == Date(timeIntervalSinceReferenceDate: 30))
@@ -212,7 +212,7 @@ struct TimerViewModelTests {
 
         let session = try #require(store.snapshot?.loopAlarmSession)
         #expect(viewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 120)))
-        #expect(viewModel.displayText == "00:20")
+        #expect(viewModel.displayText == "0:20")
         #expect(session.anchorDeadline == Date(timeIntervalSinceReferenceDate: 30))
         #expect(session.lastAcknowledgedCycleIndex == 3)
         #expect(session.entries.map(\.cycleIndex) == [4, 5, 6, 7])
@@ -246,7 +246,7 @@ struct TimerViewModelTests {
 
         let session = try #require(store.snapshot?.loopAlarmSession)
         #expect(restoredViewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 60)))
-        #expect(restoredViewModel.displayText == "00:20")
+        #expect(restoredViewModel.displayText == "0:20")
         #expect(session.anchorDeadline == Date(timeIntervalSinceReferenceDate: 30))
     }
 
@@ -267,7 +267,7 @@ struct TimerViewModelTests {
 
         #expect(restoredViewModel.selectedDuration == .seconds(75))
         #expect(restoredViewModel.state == .ready)
-        #expect(restoredViewModel.displayText == "01:15")
+        #expect(restoredViewModel.displayText == "1:15")
     }
 
     @Test func runningTimerRestoresItsRemainingTimeBeforeExpiry() async {
@@ -286,7 +286,7 @@ struct TimerViewModelTests {
         let restoredViewModel = TimerViewModel(clock: clock, timerStateStore: store, alarmScheduler: TestTimerAlarmScheduler(), liveActivityManager: TestTimerLiveActivityManager())
 
         #expect(restoredViewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 30)))
-        #expect(restoredViewModel.displayText == "00:20")
+        #expect(restoredViewModel.displayText == "0:20")
     }
 
     @Test func expiredRunningTimerRestoresAsFinished() async {
@@ -305,7 +305,7 @@ struct TimerViewModelTests {
         let restoredViewModel = TimerViewModel(clock: clock, timerStateStore: store, alarmScheduler: TestTimerAlarmScheduler(), liveActivityManager: TestTimerLiveActivityManager())
 
         #expect(restoredViewModel.state == .finished)
-        #expect(restoredViewModel.displayText == "00:00")
+        #expect(restoredViewModel.displayText == "0:00")
         #expect(store.snapshot?.state == .finished)
     }
 
@@ -402,7 +402,7 @@ struct TimerViewModelTests {
 
         #expect(viewModel.isRepeatEnabled)
         #expect(viewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 60)))
-        #expect(viewModel.displayText == "00:30")
+        #expect(viewModel.displayText == "0:30")
     }
 
     @Test func foregroundRepeatShowsOneAcknowledgementWhileTheNextCycleRuns() async {
@@ -424,8 +424,8 @@ struct TimerViewModelTests {
         #expect(viewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 60)))
         #expect(viewModel.isAwaitingRepeatCycleAcknowledgement)
         #expect(!viewModel.shouldShowToolbarControls)
-        #expect(viewModel.displayText == "00:30")
-        #expect(viewModel.completedCycleDisplayText == "00:00")
+        #expect(viewModel.displayText == "0:30")
+        #expect(viewModel.completedCycleDisplayText == "0:00")
         #expect(store.snapshot?.isAwaitingRepeatCycleAcknowledgement == true)
 
         clock.advance(by: .seconds(30))
@@ -470,7 +470,7 @@ struct TimerViewModelTests {
         await viewModel.cancelAlarm()
 
         #expect(viewModel.state == .ready)
-        #expect(viewModel.displayText == "00:30")
+        #expect(viewModel.displayText == "0:30")
         #expect(!viewModel.isRepeatEnabled)
         #expect(!viewModel.isAwaitingRepeatCycleAcknowledgement)
         #expect(!viewModel.isAwaitingCompletionAcknowledgement)
@@ -501,7 +501,7 @@ struct TimerViewModelTests {
         #expect(viewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 60)))
         #expect(viewModel.isRepeatEnabled)
         #expect(viewModel.isAwaitingRepeatCycleAcknowledgement)
-        #expect(viewModel.displayText == "00:30")
+        #expect(viewModel.displayText == "0:30")
     }
 
     @Test func elapsedRepeatTimerReconstructsTheLatestCycleAfterLaunch() async {
@@ -525,7 +525,7 @@ struct TimerViewModelTests {
         #expect(restoredViewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 120)))
         #expect(restoredViewModel.isRepeatEnabled)
         #expect(restoredViewModel.isAwaitingRepeatCycleAcknowledgement)
-        #expect(restoredViewModel.displayText == "00:25")
+        #expect(restoredViewModel.displayText == "0:25")
         #expect(restoredViewModel.completionCount == 1)
     }
 
