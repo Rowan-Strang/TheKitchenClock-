@@ -4,6 +4,7 @@ import WidgetKit
 /// All changing digits share one pair of timed masks per animation frame.
 struct FlapBurstClock: View {
     let state: TimerLiveActivityAttributes.ContentState
+    let isExpanded: Bool
 
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -12,7 +13,7 @@ struct FlapBurstClock: View {
     var body: some View {
         let timing = SplitFlapTiming(start: state.startDate, deadline: state.deadline)
         let graphite = Color(red: 0.065, green: 0.069, blue: 0.077)
-        let isSmall = activityFamily == .small
+        let isSmall = !isExpanded && activityFamily == .small
         GeometryReader { proxy in
             // Four 192 × 288 flaps plus a 72 × 288 colon.
             let height = min(proxy.size.height, proxy.size.width * 288 / 840)
@@ -28,7 +29,7 @@ struct FlapBurstClock: View {
                         .font(.custom("FlapBurst-Regular", fixedSize: height))
                         .frame(width: width, height: height)
                         .overlay {
-                            if !isLuminanceReduced && !reduceMotion && !isSmall {
+                            if !isExpanded && !isSmall && !isLuminanceReduced && !reduceMotion {
                                 let artwork = minuteCode(timing.artworkInterval)
                                 ZStack {
                                     // Layer zero holds the incoming upper half for the full burst.
@@ -62,11 +63,13 @@ struct FlapBurstClock: View {
             .lineLimit(1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding()
-        .frame(height: isSmall ? nil : 160)
-        .background(graphite)
-        .activityBackgroundTint(graphite)
-        .activitySystemActionForegroundColor(.white)
+        .padding(isExpanded ? .horizontal : .all)
+        // Balance the space the expanded Island reserves above the clock.
+        .padding(.bottom, isExpanded ? 18 : 0)
+        .frame(height: isSmall ? nil : (isExpanded ? 104 : 160))
+        .background(isExpanded ? Color.clear : graphite)
+        .activityBackgroundTint(isExpanded ? nil : graphite)
+        .activitySystemActionForegroundColor(isExpanded ? nil : .white)
         .environment(\.layoutDirection, .leftToRight)
         .environment(\.locale, Locale(identifier: "en_US_POSIX"))
         .accessibilityRepresentation { SplitFlapCountdown(state: state) }

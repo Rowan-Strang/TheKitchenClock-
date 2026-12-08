@@ -6,7 +6,7 @@ struct TimerLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerLiveActivityAttributes.self) { context in
             if context.attributes.style == .splitFlap {
-                FlapBurstClock(state: context.state)
+                FlapBurstClock(state: context.state, isExpanded: false)
             } else {
                 TimerLiveActivityFace(state: context.state, isExpanded: false)
             }
@@ -14,8 +14,7 @@ struct TimerLiveActivityWidget: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center, priority: 1) {
                     if context.attributes.style == .splitFlap {
-                        SplitFlapCountdown(state: context.state)
-                            .font(.title.monospacedDigit())
+                        FlapBurstClock(state: context.state, isExpanded: true)
                     } else {
                         TimerLiveActivityFace(state: context.state, isExpanded: true)
                             .containerShape(.rect(cornerRadius: 22))
