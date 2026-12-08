@@ -62,6 +62,9 @@ struct TimerScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .ignoresSafeArea(.container, edges: .vertical)
+            .safeAreaInset(edge: .bottom) {
+                AirplaneLiveActivityTestButton()
+            }
             .toolbar {
                 if viewModel.shouldShowToolbarControls {
                     if viewModel.isRunning {

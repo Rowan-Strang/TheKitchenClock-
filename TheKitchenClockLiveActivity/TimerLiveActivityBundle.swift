@@ -5,5 +5,6 @@ import WidgetKit
 struct TimerLiveActivityBundle: WidgetBundle {
     var body: some Widget {
         TimerLiveActivityWidget()
+        AirplaneLiveActivityWidget()
     }
 }
