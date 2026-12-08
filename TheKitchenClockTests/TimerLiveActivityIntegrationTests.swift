@@ -5,6 +5,54 @@ import Testing
 
 @MainActor
 struct TimerLiveActivityIntegrationTests {
+    @Test(arguments: [1, 30, 60, 90, 3_601, 28_800, 36_000])
+    func splitFlapFollowsTheDeadlineIncludingPartialMinutes(seconds: Int) {
+        let start = Date(timeIntervalSinceReferenceDate: 17.25)
+        let deadline = start.addingTimeInterval(Double(seconds))
+        let timing = SplitFlapTiming(start: start, deadline: deadline)
+        let firstFlip = start.addingTimeInterval(Double((seconds - 1) % 60 + 1))
+
+        #expect(timing.supportsAnimation)
+        #expect(timing.clockInterval.upperBound == deadline)
+        #expect(timing.clockInterval.lowerBound == deadline.addingTimeInterval(-700 * 60))
+        #expect(timing.gateInterval(30).lowerBound.addingTimeInterval(60) == firstFlip)
+        #expect(timing.gateInterval(0).upperBound == deadline.addingTimeInterval(-0.5))
+        #expect(timing.gateInterval(30).upperBound == deadline)
+        #expect(timing.gateInterval(40).upperBound == deadline.addingTimeInterval(10.0 / 60))
+        #expect(timing.artworkInterval.upperBound == deadline.addingTimeInterval(1))
+    }
+
+    @Test(arguments: [0, 36_001, 359_999])
+    func splitFlapAvoidsUnmappedMinuteCodes(seconds: Int) {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let timing = SplitFlapTiming(start: start, deadline: start.addingTimeInterval(Double(seconds)))
+        #expect(!timing.supportsAnimation)
+    }
+
+    @Test func activityStyleDefaultsToClassicAndStaysWithItsSession() throws {
+        let suite = "TimerLiveActivityStyle.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(TimerLiveActivityStyle.preference(in: defaults) == .classic)
+        defaults.set(TimerLiveActivityStyle.splitFlap.rawValue, forKey: TimerLiveActivityStyle.storageKey)
+        let attributes = TimerLiveActivityAttributes(sessionID: UUID(), style: .preference(in: defaults))
+        defaults.set("unknown", forKey: TimerLiveActivityStyle.storageKey)
+
+        let data = try JSONEncoder().encode(attributes)
+        let restored = try JSONDecoder().decode(TimerLiveActivityAttributes.self, from: data)
+        #expect(restored.style == .splitFlap)
+        #expect(TimerLiveActivityStyle.preference(in: defaults) == .classic)
+    }
+
+    @Test func activityCreatedBeforeStyleSelectionStillDecodes() throws {
+        let id = UUID()
+        let data = try JSONEncoder().encode(["sessionID": id])
+        let attributes = try JSONDecoder().decode(TimerLiveActivityAttributes.self, from: data)
+        #expect(attributes.sessionID == id)
+        #expect(attributes.style == nil)
+    }
+
     @Test(arguments: [1, 2, 9, 28_800])
     func systemDigitsChangeOnHalfSecondsAndTheAlarmKeepsItsDeadline(seconds: Int) async throws {
         let start = Date(timeIntervalSinceReferenceDate: 0)

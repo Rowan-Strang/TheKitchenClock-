@@ -5,20 +5,44 @@ import WidgetKit
 struct TimerLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerLiveActivityAttributes.self) { context in
-            TimerLiveActivityFace(state: context.state, isExpanded: false)
+            if context.attributes.style == .splitFlap {
+                FlapBurstClock(state: context.state)
+            } else {
+                TimerLiveActivityFace(state: context.state, isExpanded: false)
+            }
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center, priority: 1) {
-                    TimerLiveActivityFace(state: context.state, isExpanded: true)
-                        .containerShape(.rect(cornerRadius: 22))
+                    if context.attributes.style == .splitFlap {
+                        SplitFlapCountdown(state: context.state)
+                            .font(.title.monospacedDigit())
+                    } else {
+                        TimerLiveActivityFace(state: context.state, isExpanded: true)
+                            .containerShape(.rect(cornerRadius: 22))
+                    }
                 }
             } compactLeading: {
-                TimerLiveActivityProgressRing(state: context.state)
-                    .accessibilityHidden(true)
+                if context.attributes.style == .splitFlap {
+                    Image(systemName: "clock")
+                        .accessibilityHidden(true)
+                } else {
+                    TimerLiveActivityProgressRing(state: context.state)
+                        .accessibilityHidden(true)
+                }
             } compactTrailing: {
-                CompactTimerCountdown(state: context.state)
+                if context.attributes.style == .splitFlap {
+                    SplitFlapCountdown(state: context.state)
+                        .font(.caption.monospacedDigit())
+                } else {
+                    CompactTimerCountdown(state: context.state)
+                }
             } minimal: {
-                TimerLiveActivityProgressRing(state: context.state)
+                if context.attributes.style == .splitFlap {
+                    Image(systemName: "clock")
+                        .accessibilityLabel("Timer")
+                } else {
+                    TimerLiveActivityProgressRing(state: context.state)
+                }
             }
         }
         .supplementalActivityFamilies([.small])

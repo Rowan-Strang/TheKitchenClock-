@@ -44,7 +44,7 @@ struct SystemTimerLiveActivityManager: TimerLiveActivityManaging {
         } else if allowStart, ActivityAuthorizationInfo().areActivitiesEnabled {
             // A disabled or unavailable Live Activity must never prevent the alarm from running.
             _ = try? Activity.request(
-                attributes: TimerLiveActivityAttributes(sessionID: requestedSessionID),
+                attributes: TimerLiveActivityAttributes(sessionID: requestedSessionID, style: .preference()),
                 content: content,
                 pushType: nil
             )

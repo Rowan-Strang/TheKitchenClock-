@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 struct TimerScreen: View {
+    @AppStorage(TimerLiveActivityStyle.storageKey) private var liveActivityStyle = TimerLiveActivityStyle.classic
     @State private var viewModel = TimerViewModel()
     @State private var isPresentingDurationEditor = false
     @State private var isPresentingPresets = false
@@ -62,9 +63,6 @@ struct TimerScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .ignoresSafeArea(.container, edges: .vertical)
-            .safeAreaInset(edge: .bottom) {
-                AirplaneLiveActivityTestButton()
-            }
             .toolbar {
                 if viewModel.shouldShowToolbarControls {
                     if viewModel.isRunning {
@@ -92,6 +90,15 @@ struct TimerScreen: View {
 
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         if !viewModel.isRunning {
+                            Menu("Live Activity Style", systemImage: "paintpalette") {
+                                Picker("Live Activity Style", selection: $liveActivityStyle) {
+                                    Text("Classic").tag(TimerLiveActivityStyle.classic)
+                                    Text("Split Flap").tag(TimerLiveActivityStyle.splitFlap)
+                                }
+                                .pickerStyle(.inline)
+                            }
+                            .disabled(viewModel.isStarting)
+
                             Button("Edit Duration", systemImage: "slider.horizontal.3") {
                                 isPresentingDurationEditor = true
                             }

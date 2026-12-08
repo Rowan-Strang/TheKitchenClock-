@@ -18,41 +18,9 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>TimerColumns-Regular.ttf</string>
 		<string>SplitFlap-Regular.ttf</string>
-		<string>GradientClock-Regular.ttf</string>
 		<string>MinuteGate-Regular.ttf</string>
 		<string>FlapBurst-Regular.ttf</string>
-		<string>FlapFrame1-Regular.ttf</string>
-		<string>FlapFrame2-Regular.ttf</string>
-		<string>FlapFrame3-Regular.ttf</string>
-		<string>FlapFrame4-Regular.ttf</string>
-		<string>FlapFrame5-Regular.ttf</string>
-		<string>FlapFrame6-Regular.ttf</string>
-		<string>FlapFrame7-Regular.ttf</string>
-		<string>FlapFrame8-Regular.ttf</string>
-		<string>FlapFrame9-Regular.ttf</string>
-		<string>FlapFrame10-Regular.ttf</string>
-		<string>FlapFrame11-Regular.ttf</string>
-		<string>FlapFrame12-Regular.ttf</string>
-		<string>FlapFrame13-Regular.ttf</string>
-		<string>FlapFrame14-Regular.ttf</string>
-		<string>FlapFrame15-Regular.ttf</string>
-		<string>FlapFrame16-Regular.ttf</string>
-		<string>FlapFrame17-Regular.ttf</string>
-		<string>FlapFrame18-Regular.ttf</string>
-		<string>FlapFrame19-Regular.ttf</string>
-		<string>FlapFrame20-Regular.ttf</string>
-		<string>FlapFrame21-Regular.ttf</string>
-		<string>FlapFrame22-Regular.ttf</string>
-		<string>FlapFrame23-Regular.ttf</string>
-		<string>FlapFrame24-Regular.ttf</string>
-		<string>FlapFrame25-Regular.ttf</string>
-		<string>FlapFrame26-Regular.ttf</string>
-		<string>FlapFrame27-Regular.ttf</string>
-		<string>FlapFrame28-Regular.ttf</string>
-		<string>FlapFrame29-Regular.ttf</string>
-		<string>FlapFrame30-Regular.ttf</string>
 		<string>FlapBlade0-Regular.ttf</string>
 		<string>FlapBlade1-Regular.ttf</string>
 		<string>FlapBlade2-Regular.ttf</string>
@@ -94,11 +62,6 @@
 		<string>FlapBlade38-Regular.ttf</string>
 		<string>FlapBlade39-Regular.ttf</string>
 		<string>FlapBlade40-Regular.ttf</string>
-		<string>FlapBlade41-Regular.ttf</string>
-		<string>FlapBlade42-Regular.ttf</string>
-		<string>FlapBlade43-Regular.ttf</string>
-		<string>FlapBlade44-Regular.ttf</string>
-		<string>FlapBlade45-Regular.ttf</string>
 	</array>
 	<key>NSExtension</key>
 	<dict>

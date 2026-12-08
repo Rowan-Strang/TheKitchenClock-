@@ -9,4 +9,11 @@ nonisolated struct TimerLiveActivityAttributes: ActivityAttributes {
     }
 
     let sessionID: UUID
+    // Activities started before the style picker have no style field.
+    let style: TimerLiveActivityStyle?
+
+    init(sessionID: UUID, style: TimerLiveActivityStyle = .classic) {
+        self.sessionID = sessionID
+        self.style = style
+    }
 }
