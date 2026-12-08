@@ -15,7 +15,9 @@ sources = Path(__file__).resolve().parent
 destination = sources.parents[1] / "TheKitchenClockLiveActivity" / "FlapFrames"
 
 
-mechanical_frames = 30
+# Keep the original 60-pose hinge position when exporting a shorter prefix.
+mechanical_frames = 60
+exported_blades = 40
 
 
 def clock_digits(remaining):
@@ -77,7 +79,7 @@ def make_frame(frame, artwork, mechanical):
     font.setupGlyf({name: TTGlyphPen(None).glyph() for name in metrics})
     font.setupHorizontalMetrics(metrics)
     font.setupHorizontalHeader(ascent=960, descent=-192)
-    version = "1.4" if mechanical else "1.2"
+    version = "1.5" if mechanical else "1.2"
     font.setupNameTable({
         "familyName": family, "styleName": "Regular",
         "uniqueFontIdentifier": f"{family}-Regular-{version}",
@@ -96,7 +98,7 @@ def make_frame(frame, artwork, mechanical):
 parser = ArgumentParser(description=__doc__)
 parser.add_argument("--mechanical", action="store_true")
 mechanical = parser.parse_args().mechanical
-frames = range(mechanical_frames + 1) if mechanical else range(1, 31)
+frames = range(exported_blades + 1) if mechanical else range(1, 31)
 options = ["--mechanical"] if mechanical else ["--palettes", str(len(frames))]
 destination.mkdir(exist_ok=True)
 with TemporaryDirectory() as temp:

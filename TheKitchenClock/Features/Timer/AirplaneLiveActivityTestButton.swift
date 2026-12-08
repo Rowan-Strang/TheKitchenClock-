@@ -44,9 +44,9 @@ struct AirplaneLiveActivityTestButton: View {
                 .buttonStyle(.bordered)
                 .accessibilityHint("Starts an eight-hour test with a simulated ten-hour countdown. All four flaps animate over 30 frames at the next clock minute.")
 
-            Button("Mechanical Flaps · 30 fps") { startTest(style: .mechanicalFlaps) }
+            Button("Mechanical Flaps · 40 frames at 60 fps") { startTest(style: .mechanicalFlaps) }
                 .buttonStyle(.borderedProminent)
-                .accessibilityHint("Starts an eight-hour test. The simulated clock flips from 10:00 to 09:59 at the next minute.")
+                .accessibilityHint("Starts an eight-hour test. The clock flips from 10:00 to 09:59 over the final two-thirds of a second before the next minute.")
         }
         .disabled(isStarting)
         .padding(.bottom)

@@ -136,13 +136,17 @@ func draw(_ path: String?, in context: CGContext, frame: Int? = nil, outgoing: I
 
 // The camera looks at a horizontal pivot. Both sides are drawn from the
 // original vector outlines so the printing follows the blade in perspective.
-// Resample the original fall at 30 fps. The blade changes sides between
-// frames 15 and 16 and the final frame uses the settled clock artwork.
-let bladeAngles: [CGFloat] = [
-    4, 11.125, 17.667, 23.333, 29, 34.667, 40.333, 46.125, 52, 58,
+// Keep the original fall curve and render a new pose halfway through
+// each 30 fps interval. The blade changes sides between frames 30 and 31.
+let bladeKeyframes: [CGFloat] = [
+    0, 4, 11.125, 17.667, 23.333, 29, 34.667, 40.333, 46.125, 52, 58,
     64, 70, 76, 82.375, 89, 96, 103.25, 110.667, 118.333, 125.875,
     133.333, 140.667, 147.5, 154, 160, 165.125, 169.667, 173.333, 177.125, 180
 ]
+
+let bladeAngles: [CGFloat] = zip(bladeKeyframes, bladeKeyframes.dropFirst()).flatMap { start, end in
+    [(start + end) / 2, end]
+}
 
 func drawBlade(_ digit: Int, degrees: CGFloat, in ctx: CGContext) {
     let angle = degrees * .pi / 180

@@ -8,15 +8,20 @@ struct FlapBurstClock: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     // The single-flap comparison samples every second image in the same set.
-    private static let artworkCount = 30
+    private static let colourFrameCount = 30
     private var mechanical: Bool { style == .mechanicalFlaps }
     private var frameCount: Int {
-        return style == .flapBurst ? 15 : Self.artworkCount
+        if mechanical { return 40 }
+        return style == .flapBurst ? 15 : Self.colourFrameCount
     }
+
+    // Play the selected poses at their original cadence. Colour tests
+    // still spread their frames across the entire final second.
+    private var framesPerSecond: Double { mechanical ? 60 : Double(frameCount) }
 
     private func fontName(for frame: Int) -> String {
         if mechanical { return "FlapBlade\(frame)-Regular" }
-        return "FlapFrame\(frame * Self.artworkCount / frameCount)-Regular"
+        return "FlapFrame\(frame * Self.colourFrameCount / frameCount)-Regular"
     }
 
     var body: some View {
@@ -40,8 +45,8 @@ struct FlapBurstClock: View {
                 .overlay(alignment: .trailing) {
                     if !isLuminanceReduced && !reduceMotion {
                         ZStack {
-                            // Layer zero holds the incoming upper half for the entire
-                            // second. The base clock supplies the outgoing lower half.
+                            // Layer zero holds the incoming upper half throughout
+                            // the burst. The base clock supplies the outgoing lower half.
                             ForEach((mechanical ? 0 : 1)...frameCount, id: \.self) { frame in
                                 let first = frame == 0 ? 0 : frame - 1
                                 let last = frame == 0 ? frameCount : frame
@@ -83,7 +88,7 @@ struct FlapBurstClock: View {
 
     private func gate(_ boundary: Int, width: CGFloat, height: CGFloat) -> some View {
         // One extra boundary closes the last frame exactly at :00.
-        let lead = Double(frameCount - boundary) / Double(frameCount)
+        let lead = Double(frameCount - boundary) / framesPerSecond
         let start = interval.lowerBound.addingTimeInterval(-lead)
         let end = interval.upperBound.addingTimeInterval(-lead)
         let format = SystemFormatStyle.Timer(
