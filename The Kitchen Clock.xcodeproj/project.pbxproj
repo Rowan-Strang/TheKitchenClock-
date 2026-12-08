@@ -96,6 +96,7 @@
 		E20000000000000000000043 /* FlapBurstClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000044 /* FlapBurstClock.swift */; };
 		F50000000000000000000005 /* SplitFlapTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000006 /* SplitFlapTiming.swift */; };
 		F50000000000000000000007 /* SplitFlapCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000008 /* SplitFlapCountdown.swift */; };
+		F5000000000000000000000A /* CompactSplitFlapClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5000000000000000000000B /* CompactSplitFlapClock.swift */; };
 		E20000000000000000000022 /* SplitFlap-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000024 /* SplitFlap-Regular.ttf */; };
 		E20000000000000000000023 /* SplitFlap-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000024 /* SplitFlap-Regular.ttf */; };
 		A10000000000000000000001 /* TheKitchenClockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* TheKitchenClockApp.swift */; };
@@ -292,6 +293,7 @@
 		E20000000000000000000044 /* FlapBurstClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlapBurstClock.swift; sourceTree = "<group>"; };
 		F50000000000000000000006 /* SplitFlapTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitFlapTiming.swift; sourceTree = "<group>"; };
 		F50000000000000000000008 /* SplitFlapCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitFlapCountdown.swift; sourceTree = "<group>"; };
+		F5000000000000000000000B /* CompactSplitFlapClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactSplitFlapClock.swift; sourceTree = "<group>"; };
 		E20000000000000000000027 /* GradientClock-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GradientClock-Regular.ttf"; sourceTree = "<group>"; };
 		E20000000000000000000029 /* GradientClockBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradientClockBackground.swift; sourceTree = "<group>"; };
 		E20000000000000000000024 /* SplitFlap-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SplitFlap-Regular.ttf"; sourceTree = "<group>"; };
@@ -617,6 +619,7 @@
 				E20000000000000000000044 /* FlapBurstClock.swift */,
 				F50000000000000000000006 /* SplitFlapTiming.swift */,
 				F50000000000000000000008 /* SplitFlapCountdown.swift */,
+				F5000000000000000000000B /* CompactSplitFlapClock.swift */,
 				C10000000000000000000036 /* CountdownSecondsLayout.swift */,
 				C1000000000000000000002F /* CompactTimerCountdown.swift */,
 				C10000000000000000000030 /* TimerLiveActivityProgressRing.swift */,
@@ -940,6 +943,7 @@
 				E20000000000000000000043 /* FlapBurstClock.swift in Sources */,
 				F50000000000000000000005 /* SplitFlapTiming.swift in Sources */,
 				F50000000000000000000007 /* SplitFlapCountdown.swift in Sources */,
+				F5000000000000000000000A /* CompactSplitFlapClock.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

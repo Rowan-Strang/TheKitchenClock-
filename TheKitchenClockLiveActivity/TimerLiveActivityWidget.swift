@@ -22,16 +22,14 @@ struct TimerLiveActivityWidget: Widget {
                 }
             } compactLeading: {
                 if context.attributes.style == .splitFlap {
-                    Image(systemName: "clock")
-                        .accessibilityHidden(true)
+                    CompactSplitFlapClock(state: context.state, component: .hour)
                 } else {
                     TimerLiveActivityProgressRing(state: context.state)
                         .accessibilityHidden(true)
                 }
             } compactTrailing: {
                 if context.attributes.style == .splitFlap {
-                    SplitFlapCountdown(state: context.state)
-                        .font(.caption.monospacedDigit())
+                    CompactSplitFlapClock(state: context.state, component: .minute)
                 } else {
                     CompactTimerCountdown(state: context.state)
                 }
