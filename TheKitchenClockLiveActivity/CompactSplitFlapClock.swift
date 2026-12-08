@@ -7,6 +7,7 @@ struct CompactSplitFlapClock: View {
     let component: Calendar.Component
 
     @Environment(\.compactFlapsAreNarrow) private var isNarrow
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @ScaledMetric(relativeTo: .title2) private var preferredHeight: CGFloat = 24
 
     var body: some View {
@@ -16,7 +17,7 @@ struct CompactSplitFlapClock: View {
         Group {
             if state.isFinished || state.deadline <= state.startDate {
                 Text(verbatim: "00")
-                    .font(.custom("SplitFlap-Regular", fixedSize: height))
+                    .font(.custom(isLuminanceReduced ? "FlapNight-Regular" : "SplitFlap-Regular", fixedSize: height))
             } else if timing.supportsAnimation {
                 // The 840-unit face has two 384-unit pairs around a 72-unit colon.
                 Text(.currentDate, format: .timer(
@@ -24,7 +25,7 @@ struct CompactSplitFlapClock: View {
                     showsHours: false,
                     maxPrecision: .seconds(60)
                 ))
-                .font(.custom("FlapBurst-Regular", fixedSize: height))
+                .font(.custom(isLuminanceReduced ? "FlapNight-Regular" : "FlapBurst-Regular", fixedSize: height))
                 .multilineTextAlignment(.center)
                 .frame(width: height * 840 / 288, height: height)
                 .frame(width: height * 384 / 288, alignment: isHours ? .leading : .trailing)

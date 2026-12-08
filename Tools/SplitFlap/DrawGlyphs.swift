@@ -134,6 +134,101 @@ func draw(_ path: String?, in context: CGContext, frame: Int? = nil, outgoing: I
     }
 }
 
+// Bake the reflected light into the glyphs so the dim clock needs just one Text.
+func drawNight(_ path: String?, in context: CGContext) {
+    func surface(_ shape: CGPath, _ colors: [Int]) {
+        let bounds = shape.boundingBoxOfPath
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.addPath(shape)
+        context.clip()
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: colors.map(color) as CFArray, locations: nil) else { return }
+        context.drawLinearGradient(gradient, start: CGPoint(x: bounds.midX, y: bounds.minY),
+                                   end: CGPoint(x: bounds.midX, y: bounds.maxY), options: [])
+    }
+    func plate(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ radius: CGFloat) -> CGPath {
+        CGPath(roundedRect: CGRect(x: x, y: y, width: w, height: h),
+               cornerWidth: radius, cornerHeight: radius, transform: nil)
+    }
+    // Draw only the blurred print, keeping the solid source outside the tile.
+    func glow(_ shape: CGPath, tint: Int, blur: CGFloat, strength: CGFloat) {
+        context.saveGState()
+        context.translateBy(x: -256, y: 0)
+        context.setShadow(offset: CGSize(width: 256, height: 0), blur: blur,
+                          color: color(tint).copy(alpha: strength))
+        context.setFillColor(gray: 1, alpha: 1)
+        context.addPath(shape)
+        context.fillPath()
+        context.restoreGState()
+    }
+    // Only the edge of the metal facing the luminous print catches the light.
+    func reflection(_ shape: CGPath, fromLeft: Bool, strength: CGFloat) {
+        let rect = shape.boundingBoxOfPath
+        let edge = fromLeft ? rect.minX : rect.maxX
+        let tint = color(0xb9d9ba)
+        let colors = [1.0, 0.44, 0.14, 0.0].compactMap { tint.copy(alpha: strength * $0) }
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: colors as CFArray, locations: [0, 0.16, 0.52, 1]) else { return }
+        context.saveGState()
+        context.addPath(shape)
+        context.clip()
+        context.drawLinearGradient(gradient, start: CGPoint(x: edge, y: rect.midY),
+                                   end: CGPoint(x: rect.midX, y: rect.midY), options: [])
+        context.restoreGState()
+    }
+
+    guard let path else {
+        for y: CGFloat in [97, 191] {
+            let lens = plate(22, y - 14, 28, 28, 14)
+            let rim = plate(15, y - 21, 42, 42, 21)
+            surface(rim, [0x050505, 0x101110, 0x070808])
+            for left in [true, false] {
+                reflection(rim, fromLeft: left, strength: 0.32)
+            }
+            surface(plate(18, y - 18, 36, 36, 18), [0x010202, 0x070707])
+            surface(lens, [0x171511, 0x332c20, 0x20190f, 0x0f0d09])
+            for left in [true, false] {
+                reflection(lens, fromLeft: left, strength: 0.48)
+            }
+        }
+        return
+    }
+
+    let top = plate(6, 7, 180, 136, 13)
+    let bottom = plate(6, 145, 180, 136, 13)
+    surface(plate(3, 2, 186, 284, 17), [0x020303, 0x000000])
+    surface(plate(6, 5, 180, 138, 13), [0x15171a, 0x090a0b])
+    surface(top, [0x0b0c0e, 0x090a0b, 0x040506])
+    surface(bottom, [0x141516, 0x0a0b0c, 0x060708])
+
+    // Keep the soft print separate from the much fainter spill on the enamel.
+    let ink = numeral(path)
+    context.saveGState()
+    context.addPath(top)
+    context.addPath(bottom)
+    context.clip()
+    glow(ink, tint: 0xa2ccaa, blur: 34, strength: 0.12)
+    glow(ink, tint: 0x90b899, blur: 10, strength: 0.55)
+    glow(ink, tint: 0x90b896, blur: 4, strength: 0.78)
+    context.restoreGState()
+
+    // Keep the hinge dark, with a little reflected light on its lower lip.
+    for row in 0..<9 {
+        context.setFillColor(gray: 0, alpha: CGFloat(row) * 0.025)
+        context.fill(CGRect(x: 6, y: 132 + row, width: 180, height: 1))
+    }
+    surface(plate(4, 141, 184, 6, 1), [0x010302, 0x000000])
+    context.setFillColor(gray: 0.65, alpha: 0.06)
+    context.fill(CGRect(x: 16, y: 147, width: 160, height: 1))
+    for x: CGFloat in [6, 172] {
+        surface(plate(x - 2, 126, 18, 36, 5), [0x040404, 0x010101])
+        let pin = plate(x, 129, 14, 30, 3)
+        surface(pin, [0x090807, 0x191712, 0x373126, 0x17140e, 0x060505])
+        reflection(pin, fromLeft: x > 96, strength: 0.55)
+    }
+}
+
 // The camera looks at a horizontal pivot. Both sides are drawn from the
 // original vector outlines so the printing follows the blade in perspective.
 // Keep the original fall curve and render a new pose halfway through
@@ -265,7 +360,22 @@ func png(_ name: String, width: Int, height: Int = 288, paint: (CGContext) -> Vo
     guard CGImageDestinationFinalize(output) else { throw CocoaError(.fileWriteUnknown) }
 }
 
-if CommandLine.arguments.contains("--mechanical") {
+if CommandLine.arguments.contains("--night") {
+    for digit in paths.indices {
+        try png("\(digit).png", width: 192) { drawNight(paths[digit], in: $0) }
+    }
+    try png("colon.png", width: 72) { drawNight(nil, in: $0) }
+    try png("dash.png", width: 192) { drawNight(dash, in: $0) }
+    try png("NightPreview.png", width: 960, height: 360) { context in
+        context.setFillColor(color(0x000000))
+        context.fill(CGRect(x: 0, y: 0, width: 960, height: 360))
+        context.translateBy(x: 60, y: 36)
+        for digit: Int? in [0, 2, nil, 5, 8] {
+            drawNight(digit.map { paths[$0] }, in: context)
+            context.translateBy(x: digit == nil ? 72 : 192, y: 0)
+        }
+    }
+} else if CommandLine.arguments.contains("--mechanical") {
     for frame in 0...bladeAngles.count {
         for digit in paths.indices {
             try png("\(digit)-\(frame).png", width: 192, height: 144) { context in

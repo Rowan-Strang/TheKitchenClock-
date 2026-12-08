@@ -12,7 +12,7 @@ struct FlapBurstClock: View {
 
     var body: some View {
         let timing = SplitFlapTiming(start: state.startDate, deadline: state.deadline, isExpanded: isExpanded)
-        let graphite = Color(red: 0.065, green: 0.069, blue: 0.077)
+        let background = isLuminanceReduced ? Color.black : Color(red: 0.065, green: 0.069, blue: 0.077)
         let isSmall = !isExpanded && activityFamily == .small
         GeometryReader { proxy in
             // Four 192 × 288 flaps plus a 72 × 288 colon.
@@ -22,11 +22,11 @@ struct FlapBurstClock: View {
                 if state.isFinished || !timing.supportsAnimation {
                     // The ordinary bitmap font also covers the app's longer timers.
                     SplitFlapCountdown(state: state)
-                        .font(.custom("SplitFlap-Regular", fixedSize: height))
+                        .font(.custom(isLuminanceReduced ? "FlapNight-Regular" : "SplitFlap-Regular", fixedSize: height))
                         .minimumScaleFactor(0.5)
                 } else {
                     Text(.currentDate, format: minuteCode(timing.clockInterval))
-                        .font(.custom("FlapBurst-Regular", fixedSize: height))
+                        .font(.custom(isLuminanceReduced ? "FlapNight-Regular" : "FlapBurst-Regular", fixedSize: height))
                         .frame(width: width, height: height)
                         .overlay {
                             if !isSmall && !isLuminanceReduced && !reduceMotion {
@@ -67,8 +67,8 @@ struct FlapBurstClock: View {
         // Balance the space the expanded Island reserves above the clock.
         .padding(.bottom, isExpanded ? 18 : 0)
         .frame(height: isSmall ? nil : (isExpanded ? 104 : 160))
-        .background(isExpanded ? Color.clear : graphite)
-        .activityBackgroundTint(isExpanded ? nil : graphite)
+        .background(isExpanded ? Color.clear : background)
+        .activityBackgroundTint(isExpanded ? nil : background)
         .activitySystemActionForegroundColor(isExpanded ? nil : .white)
         .environment(\.layoutDirection, .leftToRight)
         .environment(\.locale, Locale(identifier: "en_US_POSIX"))
