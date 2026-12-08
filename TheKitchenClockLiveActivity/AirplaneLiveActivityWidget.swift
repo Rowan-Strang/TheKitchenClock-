@@ -13,8 +13,9 @@ struct AirplaneLiveActivityWidget: Widget {
             let lightSage = Color(red: 0.76, green: 0.78, blue: 0.67)
             let sage = Color(red: 0.66, green: 0.68, blue: 0.57)
             let isSplitFlap = state.clockStyle == .splitFlap
+            let isBurst = state.clockStyle == .minuteBurst || state.usesFlapClock
             let graphite = Color(red: 0.065, green: 0.069, blue: 0.077)
-            let backgroundTint = isSplitFlap ? graphite : (state.fontTestDuration != nil ? sage : Color(red: 0.03, green: 0.24, blue: 0.72))
+            let backgroundTint = (isSplitFlap || isBurst) ? graphite : (state.fontTestDuration != nil ? sage : Color(red: 0.03, green: 0.24, blue: 0.72))
             let plum = Color(red: 0.27, green: 0.17, blue: 0.25)
             let grape = Color(red: 0.58, green: 0.27, blue: 0.73)
             let gradient = LinearGradient(
@@ -23,7 +24,14 @@ struct AirplaneLiveActivityWidget: Widget {
                 endPoint: .bottom
             )
             Group {
-                if isSplitFlap {
+                if state.usesFlapClock, let style = state.clockStyle {
+                    FlapBurstClock(
+                        interval: state.displayedInterval,
+                        style: style
+                    )
+                } else if isBurst {
+                    MinuteBurstBall(interval: state.start..<state.end)
+                } else if isSplitFlap {
                     countdown
                         .font(.custom("SplitFlap-Regular", size: 96, relativeTo: .largeTitle))
                         .lineLimit(1)
@@ -78,7 +86,9 @@ struct AirplaneLiveActivityWidget: Widget {
             }
             .frame(height: 160)
             .background {
-                if isSplitFlap {
+                if isBurst {
+                    graphite
+                } else if isSplitFlap {
                     graphite
                         .overlay {
                             GradientClockBackground(interval: state.start..<state.end)
@@ -96,23 +106,28 @@ struct AirplaneLiveActivityWidget: Widget {
                 }
             }
             .activityBackgroundTint(backgroundTint)
-            .activitySystemActionForegroundColor(isSplitFlap || state.fontTestDuration == nil ? .white : plum)
+            .activitySystemActionForegroundColor(isSplitFlap || isBurst || state.fontTestDuration == nil ? .white : plum)
         } dynamicIsland: { context in
             let state = context.state
-            let countdown = Text(.currentDate, format: .timer(countingDownIn: state.start..<state.end))
+            let isBurst = state.clockStyle == .minuteBurst || state.usesFlapClock
+            let burstIcon = state.usesFlapClock ? "clock" : (isBurst ? "circle.fill" : "airplane")
+            let countdown = Text(.currentDate, format: .timer(
+                countingDownIn: state.displayedInterval,
+                maxPrecision: .seconds(isBurst ? 60 : 1)
+            ))
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
                     countdown.font(.title.monospacedDigit())
                 }
             } compactLeading: {
-                Image(systemName: "airplane")
+                Image(systemName: burstIcon)
                     .accessibilityHidden(true)
             } compactTrailing: {
                 countdown.font(.caption.monospacedDigit())
             } minimal: {
-                Image(systemName: "airplane")
-                    .accessibilityLabel("Airplane test")
+                Image(systemName: burstIcon)
+                    .accessibilityLabel(isBurst ? "Burst test" : "Airplane test")
             }
         }
     }

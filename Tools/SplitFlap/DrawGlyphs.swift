@@ -46,7 +46,22 @@ func color(_ rgb: Int) -> CGColor {
     return CGColor(srgbRed: components[0], green: components[1], blue: components[2], alpha: 1)
 }
 
-func draw(_ path: String?, in context: CGContext) {
+// Indexed by the outgoing minute digit. The countdown visits 0, 9, 8, ... 1.
+let palettes: [(Int, Int)] = [
+    (0x1642BD, 0x38BFFF), // blue
+    (0x8F1349, 0xFF529E), // rose
+    (0x087F92, 0x28F6F2), // cyan
+    (0xA47203, 0xFFEA47), // gold
+    (0xAD1533, 0xFF5241), // red
+    (0x085D52, 0x2FDFAB), // mint
+    (0x841991, 0xFD40DE), // magenta
+    (0xAA3906, 0xFF9C2C), // orange
+    (0x4D1EA4, 0xB36AFE), // violet
+    (0x14762B, 0x79EF42), // green
+    (0xB65F0A, 0xFFDF92)  // amber for the minute tens rolling from 0 to 5
+]
+
+func draw(_ path: String?, in context: CGContext, frame: Int? = nil, outgoing: Int? = nil, frameCount: Int = 15) {
     func shade(_ path: CGPath, _ colors: [Int]) {
         let bounds = path.boundingBoxOfPath
         context.saveGState()
@@ -62,6 +77,34 @@ func draw(_ path: String?, in context: CGContext) {
     func plate(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat, _ colors: [Int]) {
         let rect = CGRect(x: x, y: y, width: w, height: h)
         shade(CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil), colors)
+    }
+    if let frame {
+        // Transparent gaps preserve the existing hinges, seam and rolled edges.
+        let t = CGFloat(frame - 1) / CGFloat(frameCount - 1)
+        func enamel(_ amount: CGFloat) -> Int {
+            let (start, end) = outgoing.map { palettes[$0] } ?? (0x1EACE8, 0xE23C90)
+            func channel(_ shift: Int) -> Int {
+                let a = CGFloat((start >> shift) & 255)
+                let b = CGFloat((end >> shift) & 255)
+                return Int((a + (b - a) * t) * amount)
+            }
+            return (channel(16) << 16) | (channel(8) << 8) | channel(0)
+        }
+        plate(6, 7, 180, 134, 13, [enamel(0.97), enamel(0.78), enamel(0.52)])
+        plate(6, 149, 180, 132, 13, [enamel(1), enamel(0.7), enamel(0.48)])
+        for x: CGFloat in [4, 170] {
+            context.clear(CGRect(x: x, y: 126, width: 18, height: 36))
+        }
+        for (index, digit) in [frame / 10, frame % 10].enumerated() {
+            context.saveGState()
+            context.translateBy(x: 8 + CGFloat(index) * 23, y: 6)
+            context.scaleBy(x: 0.125, y: 0.125)
+            context.setFillColor(color(0xfff9e7))
+            context.addPath(numeral(paths[digit]))
+            context.fillPath()
+            context.restoreGState()
+        }
+        return
     }
     guard let path else {
         for y: CGFloat in [97, 191] {
@@ -91,13 +134,126 @@ func draw(_ path: String?, in context: CGContext) {
     }
 }
 
-func png(_ name: String, width: Int, paint: (CGContext) -> Void) throws {
+// The camera looks at a horizontal pivot. Both sides are drawn from the
+// original vector outlines so the printing follows the blade in perspective.
+// Resample the original fall at 30 fps. The blade changes sides between
+// frames 15 and 16 and the final frame uses the settled clock artwork.
+let bladeAngles: [CGFloat] = [
+    4, 11.125, 17.667, 23.333, 29, 34.667, 40.333, 46.125, 52, 58,
+    64, 70, 76, 82.375, 89, 96, 103.25, 110.667, 118.333, 125.875,
+    133.333, 140.667, 147.5, 154, 160, 165.125, 169.667, 173.333, 177.125, 180
+]
+
+func drawBlade(_ digit: Int, degrees: CGFloat, in ctx: CGContext) {
+    let angle = degrees * .pi / 180
+    let top = degrees < 90
+    let depth = sin(angle)
+    let tilt = abs(cos(angle))
+    let pivot: CGFloat = 144
+    let source = CGRect(x: 6, y: top ? 7 : 145, width: 180, height: top ? 134 : 136)
+    let half = CGRect(x: 0, y: top ? 0 : 144, width: 192, height: 144)
+
+    func projected(_ path: CGPath) -> CGPath {
+        let result = CGMutablePath()
+        path.applyWithBlock { element in
+            func point(_ index: Int) -> CGPoint {
+                let p = element.pointee.points[index]
+                let distance = p.y - pivot
+                let scale = 1 / (1 - abs(distance) * depth / 2500)
+                return CGPoint(x: 96 + (p.x - 96) * scale, y: pivot + distance * tilt * scale)
+            }
+            switch element.pointee.type {
+            case .moveToPoint: result.move(to: point(0))
+            case .addLineToPoint: result.addLine(to: point(0))
+            case .addQuadCurveToPoint: result.addQuadCurve(to: point(1), control: point(0))
+            case .addCurveToPoint: result.addCurve(to: point(2), control1: point(0), control2: point(1))
+            case .closeSubpath: result.closeSubpath()
+            @unknown default: break
+            }
+        }
+        return result
+    }
+
+    ctx.saveGState()
+    defer { ctx.restoreGState() }
+    ctx.clip(to: half)
+    // Keep the fixed brass hinge pins visible throughout the turn.
+    ctx.addRect(half)
+    for x: CGFloat in [4, 170] {
+        ctx.addRect(CGRect(x: x, y: 126, width: 18, height: 36))
+    }
+    ctx.clip(using: .evenOdd)
+    let blade = projected(CGPath(roundedRect: source, cornerWidth: 13, cornerHeight: 13, transform: nil))
+    let bounds = blade.boundingBoxOfPath
+    let edge = top ? bounds.minY : bounds.maxY
+    let hinge = top ? bounds.maxY : bounds.minY
+    // A soft contact shadow falls across the exposed stationary leaf.
+    ctx.saveGState()
+    ctx.addPath(CGPath(roundedRect: source, cornerWidth: 13, cornerHeight: 13, transform: nil))
+    ctx.clip()
+    if let shadow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                               colors: [CGColor(gray: 0, alpha: 0.68 * depth),
+                                        CGColor(gray: 0, alpha: 0)] as CFArray, locations: nil) {
+        ctx.drawLinearGradient(shadow, start: CGPoint(x: 96, y: edge),
+                               end: CGPoint(x: 96, y: edge + (top ? -1 : 1) * (6 + 38 * depth)), options: [])
+    }
+    ctx.restoreGState()
+
+    ctx.addPath(blade)
+    ctx.clip()
+    let enamel = top ? [0x44494d, 0x313539, 0x202326] : [0x1d2024, 0x282b30, 0x393d41, 0x5c6166]
+    if let paint = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                              colors: enamel.map(color) as CFArray, locations: nil) {
+        ctx.drawLinearGradient(paint, start: CGPoint(x: 96, y: edge),
+                               end: CGPoint(x: 96, y: hinge), options: [])
+    }
+    let ink = numeral(paths[digit])
+    ctx.addPath(projected(ink))
+    if !top, let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                      colors: [0xfff9e7, 0xf7eed7, 0xe1d8c6].map(color) as CFArray,
+                                      locations: nil) {
+        ctx.saveGState()
+        ctx.clip()
+        let box = ink.boundingBoxOfPath
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: 96, y: box.minY),
+                               end: CGPoint(x: 96, y: box.maxY), options: [])
+        ctx.restoreGState()
+    } else {
+        ctx.setFillColor(color(top ? 0xfff5dd : 0xeee4d1))
+        ctx.fillPath()
+    }
+    ctx.setFillColor(gray: top ? 0 : 1, alpha: depth * (top ? 0.59 : 0.22))
+    ctx.fill(bounds)
+    ctx.setFillColor(gray: 0, alpha: 0.85)
+    ctx.fill(CGRect(x: 0, y: top ? 141 : 144, width: 192, height: 3))
+    if !top {
+        ctx.setFillColor(gray: 1, alpha: 0.3 * (1 - depth))
+        ctx.fill(CGRect(x: 13, y: 147, width: 166, height: 2))
+    }
+    ctx.setFillColor(gray: 1, alpha: top ? 0.2 + 0.4 * depth : 0.6 * depth)
+    ctx.fill(CGRect(x: 0, y: top ? edge : edge - 1.6, width: 192, height: 1.6))
+}
+
+func mechanicalHalf(_ digit: Int, frame: Int, in context: CGContext) {
+    if frame == 0 || frame == bladeAngles.count {
+        // Use the clock face itself for the fixed upper leaf and the final
+        // lower leaf, so the final frame matches the next minute's artwork.
+        context.saveGState()
+        context.clip(to: CGRect(x: 0, y: frame == 0 ? 0 : 144, width: 192, height: 144))
+        draw(paths[digit], in: context)
+        context.restoreGState()
+    } else {
+        drawBlade(digit, degrees: bladeAngles[frame - 1], in: context)
+    }
+}
+
+func png(_ name: String, width: Int, height: Int = 288, paint: (CGContext) -> Void) throws {
     let url = URL(fileURLWithPath: name)
-    guard let ctx = CGContext(data: nil, width: width, height: 288, bitsPerComponent: 8, bytesPerRow: 0,
+    guard let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
           let output = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)
     else { throw CocoaError(.fileWriteUnknown) }
-    ctx.translateBy(x: 0, y: 288)
+    ctx.translateBy(x: 0, y: CGFloat(height))
     ctx.scaleBy(x: 1, y: -1)
     paint(ctx)
     guard let image = ctx.makeImage() else { throw CocoaError(.fileWriteUnknown) }
@@ -105,8 +261,47 @@ func png(_ name: String, width: Int, paint: (CGContext) -> Void) throws {
     guard CGImageDestinationFinalize(output) else { throw CocoaError(.fileWriteUnknown) }
 }
 
-for digit in paths.indices {
-    try png("\(digit).png", width: 192) { draw(paths[digit], in: $0) }
+if CommandLine.arguments.contains("--mechanical") {
+    for frame in 0...bladeAngles.count {
+        for digit in paths.indices {
+            try png("\(digit)-\(frame).png", width: 192, height: 144) { context in
+                if frame > bladeAngles.count / 2 {
+                    context.translateBy(x: 0, y: -144)
+                }
+                mechanicalHalf(digit, frame: frame, in: context)
+            }
+        }
+    }
+} else if CommandLine.arguments.contains("--mechanical-preview") {
+    try png("MechanicalPreview.png", width: 5 * 192, height: ((bladeAngles.count + 4) / 5) * 288) { context in
+        for i in bladeAngles.indices {
+            context.saveGState()
+            context.translateBy(x: CGFloat(i % 5) * 192, y: CGFloat(i / 5) * 288)
+            draw(paths[0], in: context)
+            mechanicalHalf(9, frame: 0, in: context)
+            mechanicalHalf(i < bladeAngles.count / 2 ? 0 : 9, frame: i + 1, in: context)
+            context.restoreGState()
+        }
+    }
+} else if CommandLine.arguments.contains("--palettes") {
+    guard let argument = CommandLine.arguments.last, let count = Int(argument), (2...99).contains(count)
+    else { fatalError("Pass --palettes followed by the frame count (2...99)") }
+    for digit in palettes.indices {
+        for frame in 1...count {
+            try png("\(digit)-\(frame).png", width: 192) {
+                draw(nil, in: $0, frame: frame, outgoing: digit, frameCount: count)
+            }
+        }
+    }
+} else if CommandLine.arguments.contains("--frames") {
+    try FileManager.default.createDirectory(atPath: "Frames", withIntermediateDirectories: true)
+    for frame in 1...15 {
+        try png("Frames/\(frame).png", width: 192) { draw(nil, in: $0, frame: frame) }
+    }
+} else {
+    for digit in paths.indices {
+        try png("\(digit).png", width: 192) { draw(paths[digit], in: $0) }
+    }
+    try png("colon.png", width: 72) { draw(nil, in: $0) }
+    try png("dash.png", width: 192) { draw(dash, in: $0) }
 }
-try png("colon.png", width: 72) { draw(nil, in: $0) }
-try png("dash.png", width: 192) { draw(dash, in: $0) }

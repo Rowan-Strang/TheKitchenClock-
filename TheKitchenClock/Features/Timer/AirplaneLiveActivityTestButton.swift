@@ -31,6 +31,22 @@ struct AirplaneLiveActivityTestButton: View {
             Button("Split Flap · 8 hours") { startTest(style: .splitFlap) }
                 .buttonStyle(.borderedProminent)
                 .accessibilityHint("Starts an eight-hour Live Activity with bitmap digits.")
+
+            Button("Minute Burst · 8 hours") { startTest(style: .minuteBurst) }
+                .buttonStyle(.bordered)
+                .accessibilityHint("Tests 30 frames of ball movement in the last second of every minute.")
+
+            Button("Flap Burst · 8 hours") { startTest(style: .flapBurst) }
+                .buttonStyle(.borderedProminent)
+                .accessibilityHint("Tests a different 15-frame colour sequence for each rightmost digit transition.")
+
+            Button("All Flaps · 30 fps") { startTest(style: .allFlaps) }
+                .buttonStyle(.bordered)
+                .accessibilityHint("Starts an eight-hour test with a simulated ten-hour countdown. All four flaps animate over 30 frames at the next clock minute.")
+
+            Button("Mechanical Flaps · 30 fps") { startTest(style: .mechanicalFlaps) }
+                .buttonStyle(.borderedProminent)
+                .accessibilityHint("Starts an eight-hour test. The simulated clock flips from 10:00 to 09:59 at the next minute.")
         }
         .disabled(isStarting)
         .padding(.bottom)

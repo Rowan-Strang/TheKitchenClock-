@@ -9,6 +9,10 @@ nonisolated struct AirplaneLiveActivityAttributes: ActivityAttributes {
         enum ClockStyle: String, Codable {
             case wallpaper
             case splitFlap
+            case minuteBurst
+            case flapBurst
+            case allFlaps
+            case mechanicalFlaps
         }
 
         enum Comparison: String, Codable, CaseIterable {
@@ -40,6 +44,22 @@ nonisolated struct AirplaneLiveActivityAttributes: ActivityAttributes {
 
         var testName: String {
             comparison?.rawValue ?? clockStyle?.rawValue ?? (fontTestDuration == nil ? "flight" : "wallpaper")
+        }
+
+        var alignsToMinute: Bool {
+            clockStyle == .allFlaps || clockStyle == .mechanicalFlaps
+        }
+
+        var usesFlapClock: Bool {
+            clockStyle == .flapBurst || alignsToMinute
+        }
+
+        // Anchor the face and every burst gate to the same wall-clock minute.
+        // Keep the actual request time for eight-hour expiry and cleanup.
+        var displayedInterval: Range<Date> {
+            guard alignsToMinute else { return start..<end }
+            let minute = Calendar.current.dateInterval(of: .minute, for: start)?.start ?? start
+            return minute..<minute.addingTimeInterval(10 * 3_600)
         }
 
         var flightStart: Date { start.addingTimeInterval(10) }
