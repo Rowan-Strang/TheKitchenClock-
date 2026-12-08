@@ -19,6 +19,8 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>TimerColumns-Regular.ttf</string>
+		<string>SplitFlap-Regular.ttf</string>
+		<string>GradientClock-Regular.ttf</string>
 	</array>
 	<key>NSExtension</key>
 	<dict>

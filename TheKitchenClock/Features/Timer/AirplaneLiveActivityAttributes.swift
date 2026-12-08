@@ -6,6 +6,11 @@ nonisolated struct AirplaneLiveActivityAttributes: ActivityAttributes {
     static let logger = Logger(subsystem: "com.rowan.TheKitchenClock", category: "AirplaneTest")
 
     nonisolated struct ContentState: Codable, Hashable {
+        enum ClockStyle: String, Codable {
+            case wallpaper
+            case splitFlap
+        }
+
         enum Comparison: String, Codable, CaseIterable {
             case control
             case colourBands
@@ -31,6 +36,11 @@ nonisolated struct AirplaneLiveActivityAttributes: ActivityAttributes {
         // A nil duration selects the original flight experiment.
         let fontTestDuration: TimeInterval?
         var comparison: Comparison?
+        var clockStyle: ClockStyle?
+
+        var testName: String {
+            comparison?.rawValue ?? clockStyle?.rawValue ?? (fontTestDuration == nil ? "flight" : "wallpaper")
+        }
 
         var flightStart: Date { start.addingTimeInterval(10) }
         var end: Date {

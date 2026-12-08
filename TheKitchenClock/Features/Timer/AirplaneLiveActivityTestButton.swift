@@ -27,8 +27,12 @@ struct AirplaneLiveActivityTestButton: View {
                 .labelStyle(.iconOnly)
             }
             .buttonStyle(.bordered)
-            .disabled(isStarting)
+
+            Button("Split Flap · 8 hours") { startTest(style: .splitFlap) }
+                .buttonStyle(.borderedProminent)
+                .accessibilityHint("Starts an eight-hour Live Activity with bitmap digits.")
         }
+        .disabled(isStarting)
         .padding(.bottom)
         .alert("Couldn’t Start Live Activity", isPresented: $showsStartError) {
             Button("OK", role: .cancel) {}
@@ -42,13 +46,16 @@ struct AirplaneLiveActivityTestButton: View {
         }
     }
 
-    private func startTest(comparison: AirplaneLiveActivityAttributes.ContentState.Comparison? = nil) {
+    private func startTest(
+        style: AirplaneLiveActivityAttributes.ContentState.ClockStyle = .wallpaper,
+        comparison: AirplaneLiveActivityAttributes.ContentState.Comparison? = nil
+    ) {
         isStarting = true
         acceptedActivityID = nil
         Task {
             defer { isStarting = false }
             do {
-                acceptedActivityID = try await launcher.start(comparison: comparison)
+                acceptedActivityID = try await launcher.start(style: style, comparison: comparison)
             } catch {
                 let details = error as NSError
                 startError = "\(details.localizedDescription)\n\(details.domain) (\(details.code))"
