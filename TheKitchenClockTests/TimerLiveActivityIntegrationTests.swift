@@ -22,6 +22,22 @@ struct TimerLiveActivityIntegrationTests {
         #expect(timing.artworkInterval.upperBound == deadline.addingTimeInterval(1))
     }
 
+    @Test func expandedIslandSamplesEveryOtherPoseWithoutShiftingTheFlip() {
+        let start = Date(timeIntervalSinceReferenceDate: 17.25)
+        let deadline = start.addingTimeInterval(90)
+        let lockScreen = SplitFlapTiming(start: start, deadline: deadline)
+        let island = SplitFlapTiming(start: start, deadline: deadline, isExpanded: true)
+
+        #expect(lockScreen.frameCount == 40)
+        #expect(island.frameCount == 20)
+        #expect(island.clockInterval == lockScreen.clockInterval)
+        #expect(island.artworkInterval == lockScreen.artworkInterval)
+        for frame in 0...island.frameCount {
+            #expect(island.artworkFrame(frame) == frame * 2)
+            #expect(island.gateInterval(frame) == lockScreen.gateInterval(frame * 2))
+        }
+    }
+
     @Test(arguments: [0, 36_001, 359_999])
     func splitFlapAvoidsUnmappedMinuteCodes(seconds: Int) {
         let start = Date(timeIntervalSinceReferenceDate: 0)

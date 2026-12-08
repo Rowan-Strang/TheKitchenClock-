@@ -11,7 +11,7 @@ struct FlapBurstClock: View {
     @Environment(\.activityFamily) private var activityFamily
 
     var body: some View {
-        let timing = SplitFlapTiming(start: state.startDate, deadline: state.deadline)
+        let timing = SplitFlapTiming(start: state.startDate, deadline: state.deadline, isExpanded: isExpanded)
         let graphite = Color(red: 0.065, green: 0.069, blue: 0.077)
         let isSmall = !isExpanded && activityFamily == .small
         GeometryReader { proxy in
@@ -29,15 +29,15 @@ struct FlapBurstClock: View {
                         .font(.custom("FlapBurst-Regular", fixedSize: height))
                         .frame(width: width, height: height)
                         .overlay {
-                            if !isExpanded && !isSmall && !isLuminanceReduced && !reduceMotion {
+                            if !isSmall && !isLuminanceReduced && !reduceMotion {
                                 let artwork = minuteCode(timing.artworkInterval)
                                 ZStack {
                                     // Layer zero holds the incoming upper half for the full burst.
-                                    ForEach(0...SplitFlapTiming.frameCount, id: \.self) { frame in
+                                    ForEach(0...timing.frameCount, id: \.self) { frame in
                                         let first = frame == 0 ? 0 : frame - 1
-                                        let last = frame == 0 ? SplitFlapTiming.frameCount : frame
+                                        let last = frame == 0 ? timing.frameCount : frame
                                         Text(.currentDate, format: artwork)
-                                            .font(.custom("FlapBlade\(frame)-Regular", fixedSize: height))
+                                            .font(.custom("FlapBlade\(timing.artworkFrame(frame))-Regular", fixedSize: height))
                                             .frame(width: width, height: height)
                                             .clipped()
                                             .mask {
