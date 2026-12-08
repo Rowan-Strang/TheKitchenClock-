@@ -80,6 +80,11 @@
 		E40000000000000000002600 /* FlapBlade38-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002602 /* FlapBlade38-Regular.ttf */; };
 		E40000000000000000002700 /* FlapBlade39-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002702 /* FlapBlade39-Regular.ttf */; };
 		E40000000000000000002800 /* FlapBlade40-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002802 /* FlapBlade40-Regular.ttf */; };
+		E40000000000000000002900 /* FlapBlade41-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002902 /* FlapBlade41-Regular.ttf */; };
+		E40000000000000000002A00 /* FlapBlade42-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002A02 /* FlapBlade42-Regular.ttf */; };
+		E40000000000000000002B00 /* FlapBlade43-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002B02 /* FlapBlade43-Regular.ttf */; };
+		E40000000000000000002C00 /* FlapBlade44-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002C02 /* FlapBlade44-Regular.ttf */; };
+		E40000000000000000002D00 /* FlapBlade45-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002D02 /* FlapBlade45-Regular.ttf */; };
 		E20000000000000000000031 /* MinuteGate-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000032 /* MinuteGate-Regular.ttf */; };
 		E20000000000000000000041 /* FlapBurst-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000042 /* FlapBurst-Regular.ttf */; };
 		E30000000000000000000101 /* FlapFrame1-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E30000000000000000000102 /* FlapFrame1-Regular.ttf */; };
@@ -153,6 +158,11 @@
 		E40000000000000000002601 /* FlapBlade38-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002602 /* FlapBlade38-Regular.ttf */; };
 		E40000000000000000002701 /* FlapBlade39-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002702 /* FlapBlade39-Regular.ttf */; };
 		E40000000000000000002801 /* FlapBlade40-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002802 /* FlapBlade40-Regular.ttf */; };
+		E40000000000000000002901 /* FlapBlade41-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002902 /* FlapBlade41-Regular.ttf */; };
+		E40000000000000000002A01 /* FlapBlade42-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002A02 /* FlapBlade42-Regular.ttf */; };
+		E40000000000000000002B01 /* FlapBlade43-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002B02 /* FlapBlade43-Regular.ttf */; };
+		E40000000000000000002C01 /* FlapBlade44-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002C02 /* FlapBlade44-Regular.ttf */; };
+		E40000000000000000002D01 /* FlapBlade45-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E40000000000000000002D02 /* FlapBlade45-Regular.ttf */; };
 		E20000000000000000000033 /* MinuteBurstBall.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000034 /* MinuteBurstBall.swift */; };
 		E20000000000000000000043 /* FlapBurstClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000044 /* FlapBurstClock.swift */; };
 		E20000000000000000000025 /* GradientClock-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000027 /* GradientClock-Regular.ttf */; };
@@ -357,6 +367,11 @@
 		E40000000000000000002602 /* FlapBlade38-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade38-Regular.ttf"; sourceTree = "<group>"; };
 		E40000000000000000002702 /* FlapBlade39-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade39-Regular.ttf"; sourceTree = "<group>"; };
 		E40000000000000000002802 /* FlapBlade40-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade40-Regular.ttf"; sourceTree = "<group>"; };
+		E40000000000000000002902 /* FlapBlade41-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade41-Regular.ttf"; sourceTree = "<group>"; };
+		E40000000000000000002A02 /* FlapBlade42-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade42-Regular.ttf"; sourceTree = "<group>"; };
+		E40000000000000000002B02 /* FlapBlade43-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade43-Regular.ttf"; sourceTree = "<group>"; };
+		E40000000000000000002C02 /* FlapBlade44-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade44-Regular.ttf"; sourceTree = "<group>"; };
+		E40000000000000000002D02 /* FlapBlade45-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "FlapFrames/FlapBlade45-Regular.ttf"; sourceTree = "<group>"; };
 		E20000000000000000000034 /* MinuteBurstBall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinuteBurstBall.swift; sourceTree = "<group>"; };
 		E20000000000000000000044 /* FlapBurstClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlapBurstClock.swift; sourceTree = "<group>"; };
 		E20000000000000000000027 /* GradientClock-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GradientClock-Regular.ttf"; sourceTree = "<group>"; };
@@ -673,6 +688,11 @@
 				E40000000000000000002602 /* FlapBlade38-Regular.ttf */,
 				E40000000000000000002702 /* FlapBlade39-Regular.ttf */,
 				E40000000000000000002802 /* FlapBlade40-Regular.ttf */,
+				E40000000000000000002902 /* FlapBlade41-Regular.ttf */,
+				E40000000000000000002A02 /* FlapBlade42-Regular.ttf */,
+				E40000000000000000002B02 /* FlapBlade43-Regular.ttf */,
+				E40000000000000000002C02 /* FlapBlade44-Regular.ttf */,
+				E40000000000000000002D02 /* FlapBlade45-Regular.ttf */,
 				E20000000000000000000034 /* MinuteBurstBall.swift */,
 				E20000000000000000000044 /* FlapBurstClock.swift */,
 				C10000000000000000000036 /* CountdownSecondsLayout.swift */,
@@ -869,6 +889,11 @@
 				E40000000000000000002600 /* FlapBlade38-Regular.ttf in Resources */,
 				E40000000000000000002700 /* FlapBlade39-Regular.ttf in Resources */,
 				E40000000000000000002800 /* FlapBlade40-Regular.ttf in Resources */,
+				E40000000000000000002900 /* FlapBlade41-Regular.ttf in Resources */,
+				E40000000000000000002A00 /* FlapBlade42-Regular.ttf in Resources */,
+				E40000000000000000002B00 /* FlapBlade43-Regular.ttf in Resources */,
+				E40000000000000000002C00 /* FlapBlade44-Regular.ttf in Resources */,
+				E40000000000000000002D00 /* FlapBlade45-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -959,6 +984,11 @@
 				E40000000000000000002601 /* FlapBlade38-Regular.ttf in Resources */,
 				E40000000000000000002701 /* FlapBlade39-Regular.ttf in Resources */,
 				E40000000000000000002801 /* FlapBlade40-Regular.ttf in Resources */,
+				E40000000000000000002901 /* FlapBlade41-Regular.ttf in Resources */,
+				E40000000000000000002A01 /* FlapBlade42-Regular.ttf in Resources */,
+				E40000000000000000002B01 /* FlapBlade43-Regular.ttf in Resources */,
+				E40000000000000000002C01 /* FlapBlade44-Regular.ttf in Resources */,
+				E40000000000000000002D01 /* FlapBlade45-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
