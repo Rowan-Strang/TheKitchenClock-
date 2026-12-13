@@ -5,6 +5,7 @@ struct PresetsSheet: View {
 
     let presets: [TimerPreset]
     let selectedDuration: Duration
+    var showsSeconds = true
     let onSelect: (Duration) -> Void
     let onSaveSelectedDuration: () -> Void
     let onRemove: (TimerPreset) -> Void
@@ -13,8 +14,8 @@ struct PresetsSheet: View {
         NavigationStack {
             List {
                 Section {
-                    Button("Save \(TimerDurationFormatter.string(for: selectedDuration))", action: onSaveSelectedDuration)
-                        .disabled(presets.contains { $0.duration == selectedDuration })
+                    Button("Save \(TimerDurationFormatter.string(for: selectedDuration, showsSeconds: showsSeconds))", action: onSaveSelectedDuration)
+                        .disabled(selectedDuration == .zero || presets.contains { $0.duration == selectedDuration })
                 } footer: {
                     Text("Save the currently configured duration for quick reuse.")
                 }
@@ -22,7 +23,7 @@ struct PresetsSheet: View {
                 Section("Saved Durations") {
                     ForEach(presets) { preset in
                         HStack {
-                            Button(TimerDurationFormatter.string(for: preset.duration)) {
+                            Button(TimerDurationFormatter.string(for: preset.duration, showsSeconds: showsSeconds)) {
                                 onSelect(preset.duration)
                                 dismiss()
                             }

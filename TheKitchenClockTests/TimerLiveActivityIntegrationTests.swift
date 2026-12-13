@@ -5,6 +5,23 @@ import Testing
 
 @MainActor
 struct TimerLiveActivityIntegrationTests {
+    @Test(arguments: [0, 11 * 60 + 59, 12 * 60 + 59, 23 * 60 + 59], [false, true])
+    func widgetClockAnchorsTheFaceAndShuttersToLocalTime(minute: Int, twelveHour: Bool) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Pacific/Auckland"))
+        let midnight = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 9)))
+        let start = midnight.addingTimeInterval(Double(minute * 60))
+        let timing = SplitFlapTiming(wallClockAt: start.addingTimeInterval(37), calendar: calendar, twelveHour: twelveHour)
+        let next = start.addingTimeInterval(60)
+        let codeDuration = Double((twelveHour ? 3000 : 1000) + minute + 1) * 60
+
+        #expect(next.timeIntervalSince(timing.clockInterval.lowerBound) == codeDuration)
+        #expect(timing.frameCount == 40)
+        #expect(timing.gateInterval(0).lowerBound.addingTimeInterval(codeDuration) == next.addingTimeInterval(-0.5))
+        #expect(timing.gateInterval(30).lowerBound.addingTimeInterval(codeDuration) == next)
+        #expect(abs(timing.gateInterval(40).lowerBound.addingTimeInterval(codeDuration).timeIntervalSince(next) - 10.0 / 60) < 0.000_001)
+    }
+
     @Test(arguments: [1, 30, 60, 90, 3_601, 28_800, 36_000])
     func splitFlapFollowsTheDeadlineIncludingPartialMinutes(seconds: Int) {
         let start = Date(timeIntervalSinceReferenceDate: 17.25)
@@ -26,7 +43,7 @@ struct TimerLiveActivityIntegrationTests {
         let start = Date(timeIntervalSinceReferenceDate: 17.25)
         let deadline = start.addingTimeInterval(90)
         let lockScreen = SplitFlapTiming(start: start, deadline: deadline)
-        let island = SplitFlapTiming(start: start, deadline: deadline, isExpanded: true)
+        let island = SplitFlapTiming(start: start, deadline: deadline, playback: .expanded)
 
         #expect(lockScreen.frameCount == 40)
         #expect(island.frameCount == 20)
@@ -38,6 +55,32 @@ struct TimerLiveActivityIntegrationTests {
         }
     }
 
+    @Test func compactIslandLandsOnTheMinuteAndSettlesAfterTwoMoreFrames() {
+        let start = Date(timeIntervalSinceReferenceDate: 17.25)
+        let deadline = start.addingTimeInterval(90)
+        let timing = SplitFlapTiming(start: start, deadline: deadline, playback: .compact)
+
+        #expect(timing.frameCount == 10)
+        #expect(timing.artworkFrame(0) == 0)
+        #expect(timing.artworkFrame(8) == 30)
+        #expect(timing.artworkFrame(9) == 35)
+        #expect(timing.artworkFrame(10) == 40)
+        #expect(timing.gateInterval(8).lowerBound.addingTimeInterval(60) == start.addingTimeInterval(30))
+        for boundary in 0...timing.frameCount {
+            let offset = Double(boundary - 8) / 20
+            #expect(timing.gateInterval(boundary).upperBound == deadline.addingTimeInterval(offset))
+        }
+    }
+
+    @Test func compactHoursUseTheRoundedMinuteCount() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let hour = start.addingTimeInterval(3_600)
+        let shorter = SplitFlapTiming(start: start, deadline: hour.addingTimeInterval(-60), playback: .compact)
+        let longer = SplitFlapTiming(start: start, deadline: hour.addingTimeInterval(-59), playback: .compact)
+        #expect(!shorter.hoursCanChange)
+        #expect(longer.hoursCanChange)
+    }
+
     @Test(arguments: [0, 36_001, 359_999])
     func splitFlapAvoidsUnmappedMinuteCodes(seconds: Int) {
         let start = Date(timeIntervalSinceReferenceDate: 0)
@@ -45,19 +88,20 @@ struct TimerLiveActivityIntegrationTests {
         #expect(!timing.supportsAnimation)
     }
 
-    @Test func activityStyleDefaultsToClassicAndStaysWithItsSession() throws {
+    @Test(arguments: [TimerLiveActivityStyle.splitFlap, .kitchenTimer])
+    func activityStyleDefaultsToClassicAndStaysWithItsSession(style: TimerLiveActivityStyle) throws {
         let suite = "TimerLiveActivityStyle.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
 
         #expect(TimerLiveActivityStyle.preference(in: defaults) == .classic)
-        defaults.set(TimerLiveActivityStyle.splitFlap.rawValue, forKey: TimerLiveActivityStyle.storageKey)
+        defaults.set(style.rawValue, forKey: TimerLiveActivityStyle.storageKey)
         let attributes = TimerLiveActivityAttributes(sessionID: UUID(), style: .preference(in: defaults))
         defaults.set("unknown", forKey: TimerLiveActivityStyle.storageKey)
 
         let data = try JSONEncoder().encode(attributes)
         let restored = try JSONDecoder().decode(TimerLiveActivityAttributes.self, from: data)
-        #expect(restored.style == .splitFlap)
+        #expect(restored.style == style)
         #expect(TimerLiveActivityStyle.preference(in: defaults) == .classic)
     }
 

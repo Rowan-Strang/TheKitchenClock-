@@ -24,6 +24,135 @@ struct TimerViewModelTests {
         #expect(viewModel.displayText == "99:59:59")
     }
 
+    @Test func kitchenTimerKeepsSecondsAndTheClassicCountdown() async {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let clock = TestTimerClock(start)
+        let activity = TestTimerLiveActivityManager()
+        let viewModel = TimerViewModel(
+            selectedDuration: .seconds(75),
+            clock: clock,
+            timerStateStore: InMemoryTimerStateStore(),
+            alarmScheduler: TestTimerAlarmScheduler(),
+            liveActivityManager: activity
+        )
+
+        viewModel.setStyle(.kitchenTimer)
+        #expect(viewModel.selectedDuration == .seconds(75))
+        #expect(viewModel.displayText == "1:15")
+        await viewModel.start()
+        #expect(viewModel.runningCountdownInterval == start...start.addingTimeInterval(75))
+        clock.advance(by: .seconds(30))
+        await viewModel.refresh()
+        #expect(viewModel.displayText == "0:45")
+    }
+
+    @Test func splitFlapDropsSecondsBeforeSchedulingAndRestoringTheTimer() async {
+        let clock = TestTimerClock(Date(timeIntervalSinceReferenceDate: 0))
+        let store = InMemoryTimerStateStore()
+        let scheduler = TestTimerAlarmScheduler()
+        let liveActivity = TestTimerLiveActivityManager()
+        let viewModel = TimerViewModel(
+            selectedDuration: .seconds(125),
+            clock: clock,
+            timerStateStore: store,
+            alarmScheduler: scheduler,
+            liveActivityManager: liveActivity
+        )
+
+        viewModel.setStyle(.splitFlap)
+        #expect(viewModel.selectedDuration == .seconds(120))
+        #expect(viewModel.displayText == "00:02")
+
+        let linkResult = await viewModel.applyTimerLink(.init(duration: .seconds(185)))
+        #expect(linkResult == .configured)
+        await viewModel.enableRepeatAndStart()
+
+        #expect(viewModel.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 180)))
+        #expect(store.snapshot?.loopAlarmSession?.durationSeconds == 180)
+        clock.advance(by: .seconds(60))
+        await viewModel.refresh()
+        #expect(viewModel.displayText == "00:02")
+
+        await viewModel.reset()
+        await viewModel.configure(duration: .seconds(59))
+        viewModel.saveSelectedDurationAsPreset()
+        await viewModel.start()
+        await viewModel.enableRepeatAndStart()
+        #expect(viewModel.state == .ready)
+        #expect(viewModel.displayText == "00:00")
+        #expect(viewModel.presets == [.defaultPreset])
+        #expect(scheduler.scheduledAlarms.isEmpty)
+
+        let restored = TimerViewModel(
+            style: .splitFlap,
+            clock: clock,
+            timerStateStore: store,
+            alarmScheduler: scheduler,
+            liveActivityManager: liveActivity
+        )
+        #expect(restored.selectedDuration == .zero)
+        restored.setStyle(.classic)
+        await restored.configure(duration: .seconds(59))
+        await restored.start()
+        #expect(restored.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 119)))
+    }
+
+    @Test func restoringAnActiveTimerKeepsItsScheduledDeadlineWhenUsingSplitFlap() async {
+        let clock = TestTimerClock(Date(timeIntervalSinceReferenceDate: 0))
+        let store = InMemoryTimerStateStore()
+        let scheduler = TestTimerAlarmScheduler()
+        let liveActivity = TestTimerLiveActivityManager()
+        let classic = TimerViewModel(
+            selectedDuration: .seconds(90),
+            clock: clock,
+            timerStateStore: store,
+            alarmScheduler: scheduler,
+            liveActivityManager: liveActivity
+        )
+        await classic.start()
+
+        let restored = TimerViewModel(
+            style: .splitFlap,
+            clock: clock,
+            timerStateStore: store,
+            alarmScheduler: scheduler,
+            liveActivityManager: liveActivity
+        )
+        #expect(restored.state == .running(deadline: Date(timeIntervalSinceReferenceDate: 90)))
+        #expect(restored.selectedDuration == .seconds(90))
+
+        await restored.reset()
+        #expect(restored.selectedDuration == .seconds(60))
+    }
+
+    @Test func inAppSplitFlapPlaysFortyPosesAtSixtyFramesPerSecond() throws {
+        let deadline = Date(timeIntervalSinceReferenceDate: 500_000)
+        let start = deadline - 99 * 3_600
+        let schedule = SplitFlapCountdownSchedule(deadline: deadline, animates: true)
+        let entries = Array(schedule.entries(from: start, mode: .normal).prefix(3))
+        try #require(entries.count == 3)
+        let burstStart = entries[1]
+        let minuteBoundary = entries[2]
+
+        #expect(entries[0] == start)
+        #expect(minuteBoundary == start + 60)
+        #expect(schedule.pose(at: start).minutes == 99 * 60)
+        #expect(schedule.pose(at: start).frame == nil)
+        for slot in 0..<40 {
+            let date = burstStart + (Double(slot) + 0.5) / 60
+            #expect(schedule.pose(at: date).frame == slot + 1)
+        }
+        #expect(schedule.pose(at: minuteBoundary).minutes == 98 * 60 + 59)
+        #expect(schedule.pose(at: minuteBoundary).frame == nil)
+        #expect(schedule.pose(at: deadline - 1.0 / 120).frame == 40)
+        #expect(schedule.pose(at: deadline).minutes == 0)
+        #expect(schedule.pose(at: deadline - (100 * 3_600 - 1)).minutes == 99 * 60 + 59)
+
+        let reducedMotion = SplitFlapCountdownSchedule(deadline: deadline, animates: false)
+        #expect(Array(reducedMotion.entries(from: start, mode: .normal).prefix(2)) == [start, minuteBoundary])
+        #expect(reducedMotion.pose(at: burstStart).frame == nil)
+    }
+
     @Test func runningTimerUsesItsDeadlineForTheDisplayedRemainingTime() async {
         let clock = TestTimerClock(Date(timeIntervalSinceReferenceDate: 0))
         let viewModel = TimerViewModel(

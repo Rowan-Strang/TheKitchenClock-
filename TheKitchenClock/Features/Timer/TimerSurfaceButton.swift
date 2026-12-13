@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TimerSurfaceButton<Content: View>: View {
     let isReady: Bool
+    let canStart: Bool
     let isStarting: Bool
     let isAwaitingCompletionAcknowledgement: Bool
     let isAwaitingRepeatCycleAcknowledgement: Bool
@@ -12,37 +13,46 @@ struct TimerSurfaceButton<Content: View>: View {
     let onAcknowledge: () async -> Void
     let onCancelAlarm: () async -> Void
     @ViewBuilder let content: () -> Content
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
+        let isCompact = verticalSizeClass == .compact
+        let face = ConcentricRectangle(corners: .concentric(minimum: isCompact ? 36 : 52))
+        let topBezel: CGFloat = isCompact ? 56 : 120
+        let bottomBezel: CGFloat = isCompact ? 24 : 45
+
+        timerControl(in: face)
+            .background(in: face)
+            .padding(.top, topBezel)
+            .padding(.bottom, bottomBezel)
+            .background {
+                Color.black.allowsHitTesting(false)
+            }
+    }
+
+    @ViewBuilder
+    private func timerControl(in face: ConcentricRectangle) -> some View {
         if isReady {
-            Button {
-                Task {
-                    await onStart()
-                }
-            } label: {
+            Button(action: start) {
                 content()
-                    .background {
-                        Rectangle().fill(.clear)
-                    }
-                    .contentShape(.rect)
+                    .contentShape(face)
             }
             .buttonStyle(.plain)
-            .disabled(isStarting)
+            .disabled(isStarting || !canStart)
             .accessibilityLabel("Start timer")
             .accessibilityValue(accessibilityValue)
-            .accessibilityHint("Double-tap to start. Use the Start Repeating Timer action to enable repeat and start.")
-            .accessibilityAction(named: "Start Repeating Timer") {
-                Task {
-                    await onEnableRepeatAndStart()
-                }
-            }
+            .accessibilityHint(canStart
+                ? "Double-tap to start. Use the Start Repeating Timer action to enable repeat and start."
+                : "Set a duration before starting.")
+            .accessibilityAction(named: "Start Repeating Timer", startRepeating)
+            .contentShape(face)
             .highPriorityGesture(
-                LongPressGesture(minimumDuration: 0.75)
-                    .onEnded { _ in
-                        Task {
-                            await onEnableRepeatAndStart()
-                        }
-                    }
+                LongPressGesture(minimumDuration: 0.75).onEnded { _ in startRepeating() }
+                    .exclusively(before:
+                        TapGesture(count: 2).onEnded { startRepeating() }
+                            .exclusively(before: TapGesture().onEnded { start() })
+                    ),
+                isEnabled: canStart && !isStarting
             )
         } else if isAwaitingCompletionAcknowledgement {
             Button {
@@ -51,10 +61,7 @@ struct TimerSurfaceButton<Content: View>: View {
                 }
             } label: {
                 content()
-                    .background {
-                        Rectangle().fill(.clear)
-                    }
-                    .contentShape(.rect)
+                    .contentShape(face)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Acknowledge timer alarm")
@@ -73,6 +80,7 @@ struct TimerSurfaceButton<Content: View>: View {
                     }
                 }
             }
+            .contentShape(face)
             .highPriorityGesture(
                 LongPressGesture(minimumDuration: 0.75)
                     .onEnded { _ in
@@ -87,6 +95,18 @@ struct TimerSurfaceButton<Content: View>: View {
             )
         } else {
             content()
+        }
+    }
+
+    private func start() {
+        Task {
+            await onStart()
+        }
+    }
+
+    private func startRepeating() {
+        Task {
+            await onEnableRepeatAndStart()
         }
     }
 }

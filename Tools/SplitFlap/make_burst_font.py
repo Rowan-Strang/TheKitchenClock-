@@ -56,9 +56,6 @@ if night:
         cmap.update({ord(symbol): "dash" for symbol in "-‐‑‒–—―−﹣－"})
 else:
     add_face(sources)
-    for frame in range(1, 16):
-        cmap[0xE000 + frame] = f"frame{frame}"
-        bitmap(f"frame{frame}", sources / "Frames" / f"{frame}.png")
 
 # Shared time codes 100...700 represent 10:00...00:00. The standard eight-hour
 # test starts at 220. The four-flap diagnostic starts at 100.

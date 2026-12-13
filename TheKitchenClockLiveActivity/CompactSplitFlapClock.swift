@@ -1,33 +1,32 @@
 import SwiftUI
 import WidgetKit
 
-/// Each side of the camera shows two digits of the same minute-aligned face.
+/// One pair of digits beside the camera or in the stacked minimal clock.
 struct CompactSplitFlapClock: View {
     let state: TimerLiveActivityAttributes.ContentState
     let component: Calendar.Component
+    var isMinimal = false
 
     @Environment(\.compactFlapsAreNarrow) private var isNarrow
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @ScaledMetric(relativeTo: .title2) private var preferredHeight: CGFloat = 24
 
     var body: some View {
-        let timing = SplitFlapTiming(start: state.startDate, deadline: state.deadline)
-        let height = isNarrow ? 16 : min(preferredHeight, 27)
+        let timing = SplitFlapTiming(start: state.startDate, deadline: state.deadline, playback: .compact)
+        let height: CGFloat = isMinimal ? 13 : (isNarrow ? 16 : min(preferredHeight, 27))
         let isHours = component == .hour
         Group {
             if state.isFinished || state.deadline <= state.startDate {
                 Text(verbatim: "00")
                     .font(.custom(isLuminanceReduced ? "FlapNight-Regular" : "SplitFlap-Regular", fixedSize: height))
             } else if timing.supportsAnimation {
-                // The 840-unit face has two 384-unit pairs around a 72-unit colon.
-                Text(.currentDate, format: .timer(
-                    countingUpIn: timing.clockInterval,
-                    showsHours: false,
-                    maxPrecision: .seconds(60)
-                ))
-                .font(.custom(isLuminanceReduced ? "FlapNight-Regular" : "FlapBurst-Regular", fixedSize: height))
+                // Crop after compositing so the blades and the base stay aligned.
+                SplitFlapFace(
+                    timing: timing,
+                    height: height,
+                    allowsAnimation: !isMinimal && (!isHours || timing.hoursCanChange)
+                )
                 .multilineTextAlignment(.center)
-                .frame(width: height * 840 / 288, height: height)
                 .frame(width: height * 384 / 288, alignment: isHours ? .leading : .trailing)
                 .clipped()
             } else if isHours {

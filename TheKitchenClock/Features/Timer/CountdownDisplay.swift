@@ -6,47 +6,6 @@ struct CountdownDisplay: View {
     let accessibilityLabel: Text
     let startFeedbackTrigger: Int
 
-    private enum StartFeedbackPhase: CaseIterable {
-        case resting
-        case lifted
-        case landing
-        case settled
-
-        var scale: CGFloat {
-            switch self {
-            case .resting, .settled:
-                1
-            case .lifted:
-                1.13
-            case .landing:
-                0.98
-            }
-        }
-
-        var verticalOffset: CGFloat {
-            switch self {
-            case .resting, .settled:
-                0
-            case .lifted:
-                -10
-            case .landing:
-                2
-            }
-        }
-
-        var reducedMotionOpacity: CGFloat {
-            switch self {
-            case .resting, .settled:
-                1
-            case .lifted:
-                0.7
-            case .landing:
-                0.9
-            }
-        }
-    }
-
-    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.colorScheme) private var colorScheme
 
     init(
@@ -75,21 +34,7 @@ struct CountdownDisplay: View {
             .minimumScaleFactor(0.55)
             .accessibilityLabel(accessibilityLabel)
             .modifier(CountdownBevel(usesLightPalette: colorScheme == .light))
-            .phaseAnimator(StartFeedbackPhase.allCases, trigger: startFeedbackTrigger) { content, phase in
-                if accessibilityReduceMotion {
-                    content.opacity(phase.reducedMotionOpacity)
-                } else {
-                    content
-                        .scaleEffect(phase.scale)
-                        .offset(y: phase.verticalOffset)
-                }
-            } animation: { _ in
-                if accessibilityReduceMotion {
-                    .easeInOut(duration: 0.2)
-                } else {
-                    .spring(duration: 0.45, bounce: 0.4)
-                }
-            }
+            .modifier(CountdownStartFeedback(trigger: startFeedbackTrigger))
     }
 }
 

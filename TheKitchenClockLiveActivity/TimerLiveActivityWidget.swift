@@ -7,6 +7,8 @@ struct TimerLiveActivityWidget: Widget {
         ActivityConfiguration(for: TimerLiveActivityAttributes.self) { context in
             if context.attributes.style == .splitFlap {
                 FlapBurstClock(state: context.state, isExpanded: false)
+            } else if context.attributes.style == .kitchenTimer {
+                KitchenTimerFace(state: context.state)
             } else {
                 TimerLiveActivityFace(state: context.state, isExpanded: false)
             }
@@ -35,8 +37,18 @@ struct TimerLiveActivityWidget: Widget {
                 }
             } minimal: {
                 if context.attributes.style == .splitFlap {
-                    Image(systemName: "clock")
-                        .accessibilityLabel("Timer")
+                    let state = context.state
+                    let timing = SplitFlapTiming(start: state.startDate, deadline: state.deadline)
+                    if timing.supportsAnimation || state.isFinished || state.deadline <= state.startDate {
+                        VStack(spacing: 1) {
+                            CompactSplitFlapClock(state: state, component: .hour, isMinimal: true)
+                            CompactSplitFlapClock(state: state, component: .minute, isMinimal: true)
+                        }
+                    } else {
+                        // Longer timers have no fixed-width digit pairs to crop.
+                        SplitFlapDisplay(state: state, playback: nil)
+                            .frame(idealWidth: 30, maxWidth: 30, idealHeight: 12, maxHeight: 12)
+                    }
                 } else {
                     TimerLiveActivityProgressRing(state: context.state)
                 }
@@ -52,6 +64,23 @@ struct TimerLiveActivityWidget: Widget {
     TimerLiveActivityAttributes.ContentState(
         startDate: .now.addingTimeInterval(-90),
         deadline: .now.addingTimeInterval(150),
+        isFinished: false
+    )
+    TimerLiveActivityAttributes.ContentState(startDate: .now, deadline: .now, isFinished: true)
+}
+
+#Preview("Kitchen Timer", as: .content, using: TimerLiveActivityAttributes(sessionID: UUID(), style: .kitchenTimer)) {
+    TimerLiveActivityWidget()
+} contentStates: {
+    // A ten-minute timer partway through the upper-left turn.
+    TimerLiveActivityAttributes.ContentState(
+        startDate: .now.addingTimeInterval(-67),
+        deadline: .now.addingTimeInterval(533),
+        isFinished: false
+    )
+    TimerLiveActivityAttributes.ContentState(
+        startDate: .now.addingTimeInterval(-75),
+        deadline: .now.addingTimeInterval(225),
         isFinished: false
     )
     TimerLiveActivityAttributes.ContentState(startDate: .now, deadline: .now, isFinished: true)

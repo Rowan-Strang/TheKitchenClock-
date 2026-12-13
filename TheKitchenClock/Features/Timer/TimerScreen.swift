@@ -3,7 +3,7 @@ import UIKit
 
 struct TimerScreen: View {
     @AppStorage(TimerLiveActivityStyle.storageKey) private var liveActivityStyle = TimerLiveActivityStyle.classic
-    @State private var viewModel = TimerViewModel()
+    @State private var viewModel = TimerViewModel(style: .preference())
     @State private var isPresentingDurationEditor = false
     @State private var isPresentingPresets = false
     @State private var isConfirmingReset = false
@@ -14,55 +14,29 @@ struct TimerScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        let timerFormat = viewModel.runningCountdownInterval.map {
-            TimerDisplayTiming.format(start: $0.lowerBound, deadline: $0.upperBound)
-        }
-
         NavigationStack {
             TimerSurfaceButton(
                 isReady: viewModel.state == .ready,
+                canStart: viewModel.selectedDuration > .zero,
                 isStarting: viewModel.isStarting,
                 isAwaitingCompletionAcknowledgement: viewModel.isAwaitingCompletionAcknowledgement,
                 isAwaitingRepeatCycleAcknowledgement: viewModel.isAwaitingRepeatCycleAcknowledgement,
-                accessibilityValue: viewModel.displayText,
+                accessibilityValue: viewModel.isRunning && !viewModel.isAwaitingCompletionAcknowledgement
+                    ? ""
+                    : viewModel.displayText,
                 onStart: startTimer,
                 onEnableRepeatAndStart: startRepeatingTimer,
                 onEnableRepeatFromFinishedOneShot: viewModel.enableRepeatFromFinishedOneShot,
                 onAcknowledge: viewModel.acknowledgeCompletion,
                 onCancelAlarm: viewModel.cancelAlarm
             ) {
-                VStack {
-                    Spacer(minLength: 0)
-
-                    VStack {
-                        if let completedCycleDisplayText = viewModel.completedCycleDisplayText {
-                            CountdownDisplay(
-                                text: viewModel.displayText,
-                                timerFormat: timerFormat,
-                                fontScale: 2,
-                                startFeedbackTrigger: startFeedbackTrigger
-                            )
-
-                            CountdownDisplay(
-                                text: completedCycleDisplayText,
-                                accessibilityLabel: "Previous cycle complete"
-                            )
-                        } else {
-                            CountdownDisplay(
-                                text: viewModel.displayText,
-                                timerFormat: timerFormat,
-                                startFeedbackTrigger: startFeedbackTrigger
-                            )
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-
-                    Spacer(minLength: 0)
-                }
-                .padding()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                TimerReadout(viewModel: viewModel, startFeedbackTrigger: startFeedbackTrigger)
+                    .modifier(AlarmShakeEffect(isActive: viewModel.isAwaitingCompletionAcknowledgement))
             }
-            .ignoresSafeArea(.container, edges: .vertical)
+            .ignoresSafeArea(.container)
+            .toolbarBackground(.clear, for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 if viewModel.shouldShowToolbarControls {
                     if viewModel.isRunning {
@@ -90,10 +64,11 @@ struct TimerScreen: View {
 
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         if !viewModel.isRunning {
-                            Menu("Live Activity Style", systemImage: "paintpalette") {
-                                Picker("Live Activity Style", selection: $liveActivityStyle) {
+                            Menu("Timer Style", systemImage: "paintpalette") {
+                                Picker("Timer Style", selection: styleSelection) {
                                     Text("Classic").tag(TimerLiveActivityStyle.classic)
                                     Text("Split Flap").tag(TimerLiveActivityStyle.splitFlap)
+                                    Text("Kitchen Timer").tag(TimerLiveActivityStyle.kitchenTimer)
                                 }
                                 .pickerStyle(.inline)
                             }
@@ -119,10 +94,9 @@ struct TimerScreen: View {
                 }
             }
         }
-        .modifier(AlarmShakeEffect(isActive: viewModel.isAwaitingCompletionAcknowledgement))
         .statusBarHidden(viewModel.isAwaitingCompletionAcknowledgement)
         .sheet(isPresented: $isPresentingDurationEditor) {
-            DurationEditor(duration: viewModel.selectedDuration) { duration in
+            DurationEditor(duration: viewModel.selectedDuration, showsSeconds: viewModel.style.supportsSeconds) { duration in
                 Task {
                     await viewModel.configure(duration: duration)
                 }
@@ -133,6 +107,7 @@ struct TimerScreen: View {
             PresetsSheet(
                 presets: viewModel.presets,
                 selectedDuration: viewModel.selectedDuration,
+                showsSeconds: viewModel.style.supportsSeconds,
                 onSelect: { duration in
                     Task {
                         await viewModel.configure(duration: duration)
@@ -160,6 +135,9 @@ struct TimerScreen: View {
             Text(viewModel.alarmIssue?.message ?? "")
         }
         .onOpenURL(perform: handleIncomingURL)
+        .onChange(of: liveActivityStyle) {
+            viewModel.setStyle(liveActivityStyle)
+        }
         .onAppear {
             startHapticPlayer.prepare()
             Task {
@@ -186,6 +164,16 @@ struct TimerScreen: View {
                 startHapticPlayer.play()
             }
         }
+    }
+
+    private var styleSelection: Binding<TimerLiveActivityStyle> {
+        Binding(
+            get: { liveActivityStyle },
+            set: { style in
+                liveActivityStyle = style
+                viewModel.setStyle(style)
+            }
+        )
     }
 
     private var alarmIssueIsPresented: Binding<Bool> {

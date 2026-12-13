@@ -3,6 +3,8 @@ import SwiftUI
 struct TimerLiveActivityCountdown: View {
     let state: TimerLiveActivityAttributes.ContentState
     let font: Font
+    var weight: Font.Weight = .bold
+    var minimumScaleFactor: CGFloat = 0.6
 
     var body: some View {
         Group {
@@ -15,8 +17,8 @@ struct TimerLiveActivityCountdown: View {
                 )
             }
         }
-        .font(font.monospacedDigit().bold())
+        .font(font.monospacedDigit().weight(weight))
         .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        .minimumScaleFactor(minimumScaleFactor)
     }
 }

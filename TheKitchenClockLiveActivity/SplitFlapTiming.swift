@@ -2,37 +2,49 @@ import Foundation
 
 /// The bitmap fonts map minute codes 100...700 to 10:00...00:00.
 nonisolated struct SplitFlapTiming {
-    private static let sourceFrameCount = 40
-    private static let landingFrame = 30
-    private static let framesPerSecond = 60.0
     private static let minute: TimeInterval = 60
 
     let deadline: Date
+    let clockInterval: Range<Date>
     private let minutes: TimeInterval
-    private let frameStep: Int
+    private let playback: SplitFlapPlayback
 
-    init(start: Date, deadline: Date, isExpanded: Bool = false) {
+    init(start: Date, deadline: Date, playback: SplitFlapPlayback = .lockScreen) {
         self.deadline = deadline
+        clockInterval = deadline.addingTimeInterval(-700 * Self.minute)..<deadline
         minutes = (deadline.timeIntervalSince(start) / Self.minute).rounded(.up)
-        frameStep = isExpanded ? 2 : 1
+        self.playback = playback
     }
 
     var frameCount: Int {
-        Self.sourceFrameCount / frameStep
+        playback.poses.count - 1
     }
 
-    // The Island holds each even pose for two source slots. Both presentations
-    // reach pose 30 at the deadline and settle on pose 40.
+    var landingFrame: Int { playback.landingFrame }
+
     func artworkFrame(_ frame: Int) -> Int {
-        frame * frameStep
+        playback.poses[frame]
+    }
+
+    var hoursCanChange: Bool {
+        minutes >= 60
     }
 
     var supportsAnimation: Bool {
         (1...600).contains(minutes)
     }
 
-    var clockInterval: Range<Date> {
-        deadline.addingTimeInterval(-700 * Self.minute)..<deadline
+    // Each hour cycle selects a different set of glyph substitutions in the same fonts.
+    init(wallClockAt date: Date, calendar: Calendar, twelveHour: Bool) {
+        let local = calendar.dateComponents([.hour, .minute], from: date)
+        let midnightCode = twelveHour ? 3000 : 1000
+        let elapsed = midnightCode + (local.hour ?? 0) * 60 + (local.minute ?? 0)
+        let minuteStart = calendar.dateInterval(of: .minute, for: date)?.start ?? date
+        let start = minuteStart.addingTimeInterval(-Double(elapsed) * Self.minute)
+        minutes = Double(midnightCode + 1500)
+        deadline = start.addingTimeInterval(minutes * Self.minute)
+        clockInterval = start..<deadline
+        playback = .lockScreen
     }
 
     // Keep the same digit pair through the bounce. Advance the artwork
@@ -41,9 +53,16 @@ nonisolated struct SplitFlapTiming {
         clockInterval.lowerBound.addingTimeInterval(1)..<deadline.addingTimeInterval(1)
     }
 
+    // The seconds provider anchors its gate timer on a whole minute.
+    // Advance the artwork between the final hold (+250 ms) and the next flip (+500 ms).
+    var secondsArtworkInterval: Range<Date> {
+        let gates = gateInterval(landingFrame)
+        return gates.lowerBound.addingTimeInterval(0.375)..<gates.upperBound.addingTimeInterval(0.375)
+    }
+
     func gateInterval(_ boundary: Int) -> Range<Date> {
         // A 90-second timer must flip after 30 seconds, then again at zero.
-        let offset = Double(artworkFrame(boundary) - Self.landingFrame) / Self.framesPerSecond
+        let offset = Double(boundary - playback.landingFrame) / playback.framesPerSecond
         let end = deadline.addingTimeInterval(offset)
         return end.addingTimeInterval(-minutes * Self.minute)..<end
     }

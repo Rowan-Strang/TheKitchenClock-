@@ -10,6 +10,7 @@ final class TimerViewModel {
 
     private(set) var selectedDuration: Duration
     private(set) var state: TimerState
+    private(set) var style: TimerLiveActivityStyle
     private(set) var completionCount = 0
     private(set) var presets: [TimerPreset]
     private(set) var isRepeatEnabled: Bool
@@ -34,6 +35,7 @@ final class TimerViewModel {
     init(
         selectedDuration: Duration = .seconds(30),
         state: TimerState = .ready,
+        style: TimerLiveActivityStyle = .classic,
         clock: any TimerClock = SystemTimerClock(),
         timerStateStore: any TimerStateStore = UserDefaultsTimerStateStore(),
         alarmScheduler: any TimerAlarmScheduling = SystemTimerAlarmScheduler(),
@@ -44,7 +46,9 @@ final class TimerViewModel {
         self.alarmScheduler = alarmScheduler
         self.liveActivityManager = liveActivityManager
         self.currentDate = clock.now()
-        self.selectedDuration = Self.clampedDuration(selectedDuration)
+        self.style = style
+        let duration = Self.clampedDuration(selectedDuration)
+        self.selectedDuration = state == .ready ? style.configuredDuration(duration) : duration
         self.state = state
         self.presets = [.defaultPreset]
         self.isRepeatEnabled = false
@@ -66,6 +70,7 @@ final class TimerViewModel {
         }
 
         restorePersistedTimerState()
+        discardSecondsFromReadyTimer()
         observeAlarmUpdates()
     }
 
@@ -75,7 +80,7 @@ final class TimerViewModel {
     }
 
     var displayText: String {
-        TimerDurationFormatter.string(for: displayDuration)
+        TimerDurationFormatter.string(for: displayDuration, showsSeconds: style.supportsSeconds)
     }
 
     var runningCountdownInterval: ClosedRange<Date>? {
@@ -91,7 +96,7 @@ final class TimerViewModel {
             return nil
         }
 
-        return TimerDurationFormatter.string(for: .zero)
+        return TimerDurationFormatter.string(for: .zero, showsSeconds: style.supportsSeconds)
     }
 
     var isRunning: Bool {
@@ -106,13 +111,18 @@ final class TimerViewModel {
         !isAwaitingCompletionAcknowledgement
     }
 
+    func setStyle(_ style: TimerLiveActivityStyle) {
+        self.style = style
+        discardSecondsFromReadyTimer()
+    }
+
     func configure(duration: Duration) async {
         guard !isRunning else {
             return
         }
 
         clearTrackedAlarms()
-        setReadyTimer(duration: duration, isRepeatEnabled: isRepeatEnabled)
+        setReadyTimer(duration: Self.clampedDuration(duration), isRepeatEnabled: isRepeatEnabled)
         await synchronizeLiveActivity(allowStart: false)
     }
 
@@ -122,13 +132,13 @@ final class TimerViewModel {
         }
 
         clearTrackedAlarms()
-        setReadyTimer(duration: request.duration, isRepeatEnabled: false)
+        setReadyTimer(duration: Self.clampedDuration(request.duration), isRepeatEnabled: false)
         await synchronizeLiveActivity(allowStart: false)
         return .configured
     }
 
     func start() async {
-        guard state == .ready, !isStarting else {
+        guard state == .ready, selectedDuration > .zero, !isStarting else {
             return
         }
 
@@ -142,11 +152,7 @@ final class TimerViewModel {
     func reset() async {
         clearTrackedAlarms()
         stopRefreshing()
-        currentDate = clock.now()
-        state = .ready
-        isRepeatEnabled = false
-        isAwaitingRepeatCycleAcknowledgement = false
-        persist()
+        setReadyTimer(duration: selectedDuration, isRepeatEnabled: false)
         await synchronizeLiveActivity(allowStart: false)
     }
 
@@ -216,10 +222,10 @@ final class TimerViewModel {
             }
             self.oneShotAlarmID = nil
             self.oneShotDeadline = nil
-            state = .ready
+            setReadyTimer(duration: selectedDuration, isRepeatEnabled: false)
         }
 
-        guard state == .ready else {
+        guard state == .ready, selectedDuration > .zero else {
             return
         }
 
@@ -238,6 +244,12 @@ final class TimerViewModel {
             return
         }
 
+        let repeatDuration = style.configuredDuration(selectedDuration)
+        guard repeatDuration > .zero else {
+            await acknowledgeCompletion()
+            return
+        }
+
         isStarting = true
         defer { isStarting = false }
         let lifecycleRevision = beginAlarmLifecycleOperation()
@@ -250,12 +262,12 @@ final class TimerViewModel {
         let nextCycleIndex = Self.firstFutureCycleIndex(
             after: oneShotDeadline,
             currentDate: currentDate,
-            duration: selectedDuration
+            duration: repeatDuration
         )
         var session = PersistedLoopAlarmSession(
             id: UUID(),
             anchorDeadline: oneShotDeadline,
-            durationSeconds: selectedDuration.components.seconds,
+            durationSeconds: repeatDuration.components.seconds,
             nextCycleIndex: nextCycleIndex,
             lastAcknowledgedCycleIndex: nextCycleIndex - 1,
             entries: []
@@ -282,6 +294,7 @@ final class TimerViewModel {
 
         self.oneShotAlarmID = nil
         self.oneShotDeadline = nil
+        selectedDuration = repeatDuration
         loopAlarmSession = session
         isRepeatEnabled = true
 
@@ -379,6 +392,10 @@ final class TimerViewModel {
     }
 
     func saveSelectedDurationAsPreset() {
+        guard selectedDuration > .zero else {
+            return
+        }
+
         let preset = TimerPreset(duration: selectedDuration)
 
         guard !presets.contains(preset) else {
@@ -396,7 +413,10 @@ final class TimerViewModel {
 
     private func startOneShotTimer() async {
         isStarting = true
-        defer { isStarting = false }
+        defer {
+            isStarting = false
+            discardSecondsFromReadyTimer()
+        }
         let lifecycleRevision = beginAlarmLifecycleOperation()
 
         guard await authorizeAlarms(for: lifecycleRevision) else {
@@ -432,7 +452,10 @@ final class TimerViewModel {
 
     private func startRepeatingTimer() async {
         isStarting = true
-        defer { isStarting = false }
+        defer {
+            isStarting = false
+            discardSecondsFromReadyTimer()
+        }
         let lifecycleRevision = beginAlarmLifecycleOperation()
 
         guard await authorizeAlarms(for: lifecycleRevision) else {
@@ -644,19 +667,33 @@ final class TimerViewModel {
         case .ready:
             selectedDuration
         case .running(let deadline):
-            Self.remainingDuration(until: deadline, from: currentDate)
+            if style.supportsSeconds {
+                Self.remainingDuration(until: deadline, from: currentDate)
+            } else {
+                .seconds(SplitFlapCountdownSchedule.remainingMinutes(until: deadline, at: currentDate) * 60)
+            }
         case .finished:
             .zero
         }
     }
 
     private func setReadyTimer(duration: Duration, isRepeatEnabled: Bool) {
-        selectedDuration = Self.clampedDuration(duration)
+        selectedDuration = style.configuredDuration(duration)
         currentDate = clock.now()
         state = .ready
         self.isRepeatEnabled = isRepeatEnabled
         isAwaitingRepeatCycleAcknowledgement = false
         oneShotDeadline = nil
+        persist()
+    }
+
+    private func discardSecondsFromReadyTimer() {
+        let duration = style.configuredDuration(selectedDuration)
+        guard state == .ready, !isStarting, duration != selectedDuration else {
+            return
+        }
+
+        selectedDuration = duration
         persist()
     }
 
@@ -809,10 +846,12 @@ final class TimerViewModel {
 
             if case let .running(deadline) = state, deadline <= currentDate {
                 state = .ready
+                selectedDuration = style.configuredDuration(selectedDuration)
                 isRepeatEnabled = false
                 isAwaitingRepeatCycleAcknowledgement = false
             } else if state == .finished {
                 state = .ready
+                selectedDuration = style.configuredDuration(selectedDuration)
                 isRepeatEnabled = false
             }
         }
@@ -907,6 +946,7 @@ final class TimerViewModel {
            snapshot.loopAlarmSession == nil,
            (state == .finished || (state.isRunning && !isRepeatEnabled)) {
             state = .ready
+            selectedDuration = style.configuredDuration(selectedDuration)
             isRepeatEnabled = false
             isAwaitingRepeatCycleAcknowledgement = false
             stopRefreshing()
@@ -942,7 +982,8 @@ final class TimerViewModel {
         oneShotDeadline: Date?,
         loopAlarmSession: PersistedLoopAlarmSession?
     )? {
-        guard supportedDurationSeconds.contains(snapshot.selectedDurationSeconds) else {
+        let isEmptySelection = snapshot.state == .ready && snapshot.selectedDurationSeconds == 0
+        guard supportedDurationSeconds.contains(snapshot.selectedDurationSeconds) || isEmptySelection else {
             return nil
         }
 
